@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0F766E" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>22200 職業安全衛生管理乙級＆術科計算題備考工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  :root {
+    --bg: #F4F7F6;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --teal: #0F766E;
+    --orange: #EA580C;
+  }
+  .dark {
+    --bg: #0B1211;
+    --card: #13201E;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --border: #233834;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+    min-height: 100%; overflow-x: hidden;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
+  }
+  #drawPad {
+    touch-action: none;
+    background: #FFFDF7;
+    border: 1.5px dashed #94A3B8;
+    border-radius: 12px;
+    display: block;
+    width: 100%;
+    height: 260px;
+  }
+  .dark #drawPad { background: #0F172A; border-color: #475569; }
+  .toast {
+    position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+    background: #0F172A; color: #FFFFFF;
+    padding: 8px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; z-index: 120;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<div id="toast" class="toast">已更新</div>
+
+<!-- Nordic Teal & Slate Sticky Header -->
+<header class="sticky top-0 z-40 w-full bg-white/85 dark:bg-[#0B1211]/85 backdrop-blur border-b border-slate-200 dark:border-[#233834]">
+  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="goHome()">
+      <div class="w-10 h-10 rounded-xl bg-[#0F766E] text-white font-black text-xs flex items-center justify-center shrink-0 shadow">
+        22200
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-extrabold whitespace-nowrap">職安乙級備考</h1>
+        <p class="text-[11px] font-semibold text-[#0F766E] dark:text-teal-400 truncate">學科 ＆ 術科計算題</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="shareApp()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">分享</button>
+      <button onclick="openAdmin()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">⚙️ 後台</button>
+      <button id="btnSound" onclick="toggleSound()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm flex items-center justify-center">🔊</button>
+      <button id="btnDark" onclick="toggleDark()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm flex items-center justify-center">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main id="appMain" class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-5 pt-5 pb-28"></main>
+
+<!-- Bottom Quiz Bar -->
+<div id="quizFooter" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0B1211]/95 backdrop-blur border-t border-slate-200 dark:border-[#233834]">
+  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3 flex items-center gap-2">
+    <button onclick="prevQ()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-sm">← 上一題</button>
+    <button id="midActionBtn" onclick="handleMidAction()" class="flex-1 py-2.5 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm shadow">確認作答（鎖定）</button>
+    <button onclick="nextQ()" class="px-4 py-2.5 rounded-xl bg-[#EA580C] text-white font-bold text-sm shadow">下一題 →</button>
+  </div>
+</div>
+
+<!-- 4-Option Question Type Selector Modal -->
+<div id="modeModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('modeModal')">
+  <div class="w-full max-w-md bg-white dark:bg-[#13201E] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-[#233834]">
+    <div class="flex items-start justify-between gap-2 mb-4">
+      <div>
+        <h3 class="text-lg font-black">請選擇本次練習題型</h3>
+        <p id="modeModalSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+      </div>
+      <button onclick="closeModal('modeModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-sm flex items-center justify-center">×</button>
+    </div>
+    <div id="modeModalBody" class="space-y-2.5"></div>
+    <button onclick="closeModal('modeModal')" class="w-full mt-3 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">取消返回</button>
+  </div>
+</div>
+
+<!-- Scientific Calculator Modal -->
+<div id="calcModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('calcModal')">
+  <div class="w-full max-w-md bg-white dark:bg-[#13201E] rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl border border-slate-200 dark:border-[#233834]">
+    <div class="flex items-center justify-between mb-3">
+      <div class="font-bold text-base">🧮 內建科學計算機</div>
+      <button onclick="closeModal('calcModal')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">關閉</button>
+    </div>
+    <div id="calcScreen" class="w-full bg-slate-900 text-teal-300 font-mono text-right text-2xl font-bold p-3.5 rounded-xl mb-3 min-h-[56px] break-all">0</div>
+    <div class="grid grid-cols-4 gap-2 text-base font-bold">
+      <button onclick="calcCmd('C')" class="py-3 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-200">C</button>
+      <button onclick="calcCmd('BS')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800">⌫</button>
+      <button onclick="calcCmd('sqrt(')" class="py-3 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">√</button>
+      <button onclick="calcCmd('log10(')" class="py-3 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">log</button>
+      <button onclick="calcCmd('(')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800">(</button>
+      <button onclick="calcCmd(')')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800">)</button>
+      <button onclick="calcCmd('^')" class="py-3 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">xʸ</button>
+      <button onclick="calcCmd('/')" class="py-3 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">÷</button>
+      <button onclick="calcCmd('7')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">7</button>
+      <button onclick="calcCmd('8')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">8</button>
+      <button onclick="calcCmd('9')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">9</button>
+      <button onclick="calcCmd('*')" class="py-3 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">×</button>
+      <button onclick="calcCmd('4')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">4</button>
+      <button onclick="calcCmd('5')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">5</button>
+      <button onclick="calcCmd('6')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">6</button>
+      <button onclick="calcCmd('-')" class="py-3 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">−</button>
+      <button onclick="calcCmd('1')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">1</button>
+      <button onclick="calcCmd('2')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">2</button>
+      <button onclick="calcCmd('3')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">3</button>
+      <button onclick="calcCmd('+')" class="py-3 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">+</button>
+      <button onclick="calcCmd('0')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">0</button>
+      <button onclick="calcCmd('.')" class="py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">.</button>
+      <button onclick="calcPaste()" class="py-3 rounded-xl bg-[#EA580C] text-white text-sm">填入答案</button>
+      <button onclick="calcEval()" class="py-3 rounded-xl bg-[#0F766E] text-white">=</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scratchpad Canvas Modal -->
+<div id="canvasModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('canvasModal')">
+  <div class="w-full max-w-xl bg-white dark:bg-[#13201E] rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl border border-slate-200 dark:border-[#233834]">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="font-bold text-base">✏️ 手寫草稿畫布</div>
+      <div class="flex items-center gap-1.5">
+        <button id="penDrawBtn" onclick="setPen('draw')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F766E] text-white">畫筆</button>
+        <button id="penEraseBtn" onclick="setPen('erase')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">橡皮擦</button>
+        <button onclick="clearPad()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-200">清除</button>
+        <button onclick="closeModal('canvasModal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">關閉</button>
+      </div>
+    </div>
+    <canvas id="drawPad" width="600" height="280"></canvas>
+  </div>
+</div>
+
+<!-- Admin Modal (Password: 5168, hidden from UI) -->
+<div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('adminModal')">
+  <div class="w-full max-w-md bg-white dark:bg-[#13201E] rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-[#233834] max-h-[88vh] overflow-y-auto" id="adminBody"></div>
+</div>
+
+<script>
+// ========== 內建預設題庫（含工作項目 01/02/03 + 共同科目 + 術科計算題） ==========
+const DEFAULT_BANK = [
+  // 工作項目 01 職業安全衛生相關法規
+  { id:"w1-1", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"勞動基準法計算職業災害補償引用「平均工資」一詞，係指災害發生之當日前多久期間內所得工資總額除以該期間之總日數所得之金額？", opts:["① 1個月","② 3個月","③ 6個月","④ 1年"], ans:[3] },
+  { id:"w1-2", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依勞動基準法規定，勞工每幾日中至少應有一日休息作為例假？", opts:["① 5","② 6","③ 7","④ 14"], ans:[3] },
+  { id:"w1-3", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依勞動基準法規定，勞工遭受職業災害後，雇主之職業災害補償原則為下列何者？", opts:["① 不論雇主有無過失責任，均應予以補償","② 視雇主有無過失決定補償與否","③ 視勞工有無過失決定補償與否","④ 視勞工是否提出要求決定補償與否"], ans:[1] },
+  { id:"w1-4", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依勞動基準法施行細則規定，勞工因職業災害死亡，雇主應於幾日內給予其遺屬喪葬費？", opts:["① 3","② 5","③ 10","④ 15"], ans:[1] },
+  { id:"w1-5", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依職業安全衛生法規定，在高溫場所工作之勞工，雇主不得使其每日工作時間超過多少小時？", opts:["① 4","② 5","③ 6","④ 7"], ans:[3] },
+  { id:"w1-6", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依缺氧症預防規則規定，缺氧危險作業場所係指空氣中氧氣濃度未達多少%之場所？", opts:["① 14","② 16","③ 18","④ 20"], ans:[3] },
+  { id:"w1-7", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依危害性化學品標示及通識規則規定，安全資料表(SDS)應具有幾項內容？", opts:["① 6","② 8","③ 12","④ 16"], ans:[4] },
+  { id:"w1-m1", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:true, q:"（複選）有關事業單位工作場所發生勞工死亡職業災害之處理，下列哪些正確？", opts:["① 事業單位應即採取必要措施","② 非經許可不得移動或破壞現場","③ 應於8小時內報告勞動檢查機構","④ 於當月職業災害統計月報表陳報者，得免8小時內報告"], ans:[1,2,3] },
+  { id:"w1-m2", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:true, q:"（複選）雇主對於高度在2公尺以上之工作場所邊緣及開口部分，應採取下列哪些防護措施？", opts:["① 護欄","② 安全網","③ 腳趾板","④ 護蓋"], ans:[1,2,4] },
+
+  // 工作項目 02 職業安全衛生計畫及管理
+  { id:"w2-1", group:"acad", item:"02", cat:"工作項目 02 計畫及管理", type:"mcq", multi:false, q:"下列何者為臺灣職業安全衛生管理系統之簡稱？", opts:["① VPP","② OHSAS 18001","③ TOSHMS","④ TS"], ans:[3] },
+  { id:"w2-2", group:"acad", item:"02", cat:"工作項目 02 計畫及管理", type:"mcq", multi:false, q:"職業安全衛生管理系統所強調的P-D-C-A管理循環，係指哪些管理功能？", opts:["① 規劃－實施－檢查－改進","② 程序－執行－改進－考核","③ 規劃－發展－確認－改進","④ 計畫－檢討－執行－回饋"], ans:[1] },
+  { id:"w2-3", group:"acad", item:"02", cat:"工作項目 02 計畫及管理", type:"mcq", multi:false, q:"依職業安全衛生管理辦法規定，勞工人數未滿多少人之事業單位，得以執行紀錄或文件代替管理計畫？", opts:["① 30","② 50","③ 100","④ 300"], ans:[1] },
+  { id:"w2-m1", group:"acad", item:"02", cat:"工作項目 02 計畫及管理", type:"mcq", multi:true, q:"（複選）職業安全衛生管理計畫之計畫目標須有哪些特性？", opts:["① 可達成的","② 模糊的","③ 越高越好","④ 可量測的"], ans:[1,4] },
+
+  // 工作項目 03 專業課程（已併入精選重點單/複選）
+  {"id":"w3-1","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依職業安全衛生設施規則規定，低壓係指多少伏特以下之電壓？","opts":["① 220","② 380","③ 110","④ 600"],"ans":[4]},
+  {"id":"w3-2","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"消除不安全的狀況及行為所採4E政策係指除工程、教育、執行外，還包括下列何者？","opts":["① 教養","② 永恆","③ 熱心","④ 宣傳"],"ans":[3]},
+  {"id":"w3-3","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"將要與不要的物品加以區分，是指5S中之下列何者？","opts":["① 整理","② 整頓","③ 清掃","④ 清潔"],"ans":[1]},
+  {"id":"w3-4","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"需要的物品要能很快的拿到，是指5S中之下列何者？","opts":["① 整頓","② 整理","③ 清掃","④ 清潔"],"ans":[1]},
+  {"id":"w3-5","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"對於經常使用手部從事劇烈局部振動作業時，易造成下列何種職業病？","opts":["① 白指症","② 皮膚病","③ 高血壓","④ 中風"],"ans":[1]},
+  {"id":"w3-6","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"在25℃一大氣壓下時，氣態有害物之克摩爾體積為多少公升？","opts":["① 22.4","② 24.45","③ 25","④ 760"],"ans":[2]},
+  {"id":"w3-7","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者防止感電效果最佳？","opts":["① 感電防止用漏電斷路器","② 無熔絲開關","③ 保險絲","④ 消弧開關"],"ans":[1]},
+  {"id":"w3-8","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"漏電斷路器之性能中，高感應型者係指額定動作電流在多少毫安培以下？","opts":["① 30","② 35","③ 40","④ 45"],"ans":[1]},
+  {"id":"w3-9","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"高速型之漏電斷路器，在額定動作電流下，其動作時間需在多少秒以內？","opts":["① 0.1","② 0.5","③ 1.0","④ 2.0"],"ans":[1]},
+  {"id":"w3-10","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"第三種地線、電路對地電壓在150伏特以下時，接地電阻應保持在幾歐姆以下？","opts":["① 5","② 50","③ 100","④ 150"],"ans":[3]},
+  {"id":"w3-11","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何種災害類型佔重大職業災害最高的比率？","opts":["① 墜落","② 感電","③ 捲夾","④ 倒崩塌"],"ans":[1]},
+  {"id":"w3-12","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依衛生福利部公告的民眾版CPR參考指引摘要表，胸部按壓每分鐘應該要幾次？","opts":["① 1~2","② 12~15","③ 72","④ 100~120"],"ans":[4]},
+  {"id":"w3-13","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"施行心肺復甦術，按壓與吹氣次數比為何？","opts":["① 30:1","② 30:2","③ 15:1","④ 15:2"],"ans":[2]},
+  {"id":"w3-14","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"目前成人身體質量指數(BMI)正常範圍之上限為何？","opts":["① 24","② 27","③ 30","④ 35"],"ans":[1]},
+  {"id":"w3-15","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"可燃性金屬如鉀、鈉、鎂等引起之火災稱為何類火災？","opts":["① 甲(A)","② 乙(B)","③ 丙(C)","④ 丁(D)"],"ans":[4]},
+  {"id":"w3-16","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"汽油桶發生火災，不宜使用下列何種滅火劑？","opts":["① 水","② 乾粉","③ 二氧化碳","④ 泡沫"],"ans":[1]},
+  {"id":"w3-17","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"以鹵化烷類滅火之方法，主要是利用何種滅火原理？","opts":["① 冷卻法降低溫度","② 窒息法阻斷氧氣","③ 移除法除去可燃物","④ 抑制連鎖反應"],"ans":[4]},
+  {"id":"w3-18","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依職業安全衛生設施規則規定，勞工在高度多少公尺以上場所作業時，雇主應有防止勞工墜落之措施？","opts":["① 1.5","② 2","③ 3","④ 5"],"ans":[2]},
+  {"id":"w3-19","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"高度2公尺以上作業遇強風大雨應停止作業，所謂強風係指10分鐘平均風速達每秒多少公尺以上？","opts":["① 10","② 20","③ 30","④ 40"],"ans":[1]},
+  {"id":"w3-20","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"在石綿板、鐵皮板等易踏穿材料構築之屋頂作業，應於屋架上設置寬度多少公分以上之踏板？","opts":["① 10","② 20","③ 30","④ 40"],"ans":[3]},
+  {"id":"w3-301","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者為降低工作場所噪音最根本的方法？","opts":["① 佩戴耳塞","② 實施輪班","③ 從噪音發生源改善或減低音量","④ 實施健康檢查"],"ans":[3]},
+  {"id":"w3-302","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依職業安全衛生設施規則規定，勞工工作場所因機械設備所發生之聲音為A權衡噪音音壓級90分貝以上之工作日容許暴露時間為幾小時？","opts":["① 6","② 8","③ 10","④ 12"],"ans":[2]},
+  {"id":"w3-303","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"在噪音環境中，下列何種頻率之聲音對人耳最容易造成聽力損失？","opts":["① 500 Hz","② 1000 Hz","③ 2000 Hz","④ 4000 Hz"],"ans":[4]},
+  {"id":"w3-304","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"使用局部排氣裝置時，氣罩應儘量設於何處？","opts":["① 遠離發生源","② 接近發生源","③ 牆角處","④ 天花板上方"],"ans":[2]},
+  {"id":"w3-305","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何種氣罩之捕集效率最高？","opts":["① 外裝式氣罩","② 包圍式氣罩","③ 吹吸式氣罩","④ 接收式氣罩"],"ans":[2]},
+  {"id":"w3-306","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"局部排氣裝置之排氣機應設置於空氣清淨裝置之何處？","opts":["① 上游","② 下游","③ 平行位置","④ 任意位置"],"ans":[2]},
+  {"id":"w3-307","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"利用空氣稀釋有害物濃度之換氣方式稱為下列何者？","opts":["① 局部排氣","② 整體換氣","③ 密閉設備","④ 空氣清淨"],"ans":[2]},
+  {"id":"w3-308","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者非屬作業環境監測採樣策略之目的？","opts":["① 評估勞工暴露實態","② 確認控制設施效能","③ 計算勞工加班費","④ 確認是否符合法令規定"],"ans":[3]},
+  {"id":"w3-309","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"檢知管測定有害氣體濃度之優點為下列何者？","opts":["① 精密度極高","② 可迅速得知概略濃度","③ 不受干擾氣體影響","④ 可作長期連續監測"],"ans":[2]},
+  {"id":"w3-310","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者常用於測定空氣中總粉塵之採樣介質？","opts":["① 活性碳管","② 矽膠管","③ 濾紙","④ 衝擊瓶"],"ans":[3]},
+  {"id":"w3-311","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"測定綜合溫度熱指數(WBGT)時，下列何種溫度計不須使用？","opts":["① 乾球溫度計","② 自然濕球溫度計","③ 黑球溫度計","④ 紅外線測溫槍"],"ans":[4]},
+  {"id":"w3-312","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"計算室內無日曬環境之綜合溫度熱指數(WBGT)時，自然濕球溫度之權重為多少？","opts":["① 0.1","② 0.2","③ 0.3","④ 0.7"],"ans":[4]},
+  {"id":"w3-313","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"計算戶外有日曬環境之綜合溫度熱指數(WBGT)時，乾球溫度之權重為多少？","opts":["① 0.1","② 0.2","③ 0.3","④ 0.7"],"ans":[1]},
+  {"id":"w3-314","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"一般辦公場所之人工照明照度標準，依規定應在多少米燭光(Lux)以上？","opts":["① 100","② 200","③ 300","④ 500"],"ans":[3]},
+  {"id":"w3-315","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"失能傷害頻率(FR)之計算基礎為每多少經歷工時所發生之失能傷害人次數？","opts":["① 一萬","② 十萬","③ 一百萬","④ 一千萬"],"ans":[3]},
+  {"id":"w3-316","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"失能傷害嚴重率(SR)之計算基礎為每百萬經歷工時所發生之下列何者？","opts":["① 失能傷害人次數","② 損失總日數","③ 醫療總費用","④ 停工總時數"],"ans":[2]},
+  {"id":"w3-317","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依我國職業災害統計標準，勞工因職業災害死亡1人，其損失日數應以多少日計？","opts":["① 3000","② 4500","③ 6000","④ 7500"],"ans":[3]},
+  {"id":"w3-318","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"總合傷害指數(FSI)之計算公式為何？","opts":["① (FR×SR)/1000","② √((FR×SR)/1000)","③ FR+SR","④ FR/SR"],"ans":[2]},
+  {"id":"w3-319","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者屬於暫時全失能傷害？","opts":["① 死亡","② 永久全失能","③ 永久部分失能","④ 受傷未能於次日恢復正常工作，經數日休養後痊癒"],"ans":[4]},
+  {"id":"w3-320","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"職業災害調查之主要目的為何？","opts":["① 追究個人刑責","② 扣發員工獎金","③ 找出根本原因並採取預防再發措施","④ 減少保險理賠"],"ans":[3]},
+  {"id":"w3-m1","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）電氣火災可以使用下列哪些滅火劑滅火？","opts":["① 化學性泡沫","② 二氧化碳","③ ABC 乾粉","④ 水"],"ans":[2,3]},
+  {"id":"w3-m2","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬感電防止對策？","opts":["① 安全電壓法","② 隔離或遙控方式","③ 增加電路之對地電壓","④ 接地方式"],"ans":[1,2,4]},
+  {"id":"w3-m3","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬於防止靜電危害之有效措施？","opts":["① 接地","② 增加環境相對濕度","③ 使用導電性材料","④ 減少摩擦速度"],"ans":[1,2,3,4]},
+  {"id":"w3-m4","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬於局部排氣裝置之主要組成元件？","opts":["① 氣罩","② 導管","③ 排氣機","④ 空氣清淨裝置"],"ans":[1,2,3,4]},
+  {"id":"w3-m5","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬於物理性危害因子？","opts":["① 噪音","② 異常氣壓","③ 游離輻射","④ 有機溶劑"],"ans":[1,2,3]},
+  {"id":"w3-m6","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）實施高架作業時，下列哪些防護設施可用於防止勞工墜落？","opts":["① 護欄","② 護蓋","③ 安全網","④ 背負式安全帶"],"ans":[1,2,3,4]},
+  {"id":"w3-m7","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）關於滅火原理，下列哪些配對正確？","opts":["① 用水冷卻為冷卻法","② 關閉進料口為隔離法","③ 密閉燃燒空間為窒息法","④ 海龍滅火為抑制連鎖反應"],"ans":[1,2,3,4]},
+  {"id":"w3-m8","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）缺氧危險作業場所應採取下列哪些安全措施？","opts":["① 實施換氣","② 測定氧氣及硫化氫濃度","③ 置監視人員","④ 備置空氣呼吸器等防護具"],"ans":[1,2,3,4]},
+  {"id":"w3-m9","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬於個人防護具(PPE)？","opts":["① 安全帽","② 防毒面具","③ 局部排氣裝置","④ 安全帶"],"ans":[1,2,4]},
+  {"id":"w3-m10","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些為熱危害可能引起之疾病或症狀？","opts":["① 中暑","② 熱衰竭","③ 熱痙攣","④ 白指症"],"ans":[1,2,3]},
+  {"id":"w3-407","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些會影響事業單位的安全衛生狀態？","opts":["① 作業環境產生變化","② 人事異動","③ 上班形態改變","④ 股市漲跌"],"ans":[1,2,3]},
+  {"id":"w3-408","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）有關工作場所作業安全，下列哪些正確？","opts":["① 毒性及腐蝕性物質存放在安全處所","② 有害揮發性物質隨時加蓋","③ 機械運轉中從事上油作業","④ 佩戴適合之防護具"],"ans":[1,2,4]},
+  {"id":"w3-409","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）有關堆高機搬運作業，下列哪些正確？","opts":["① 載物行駛中可搭乘人員","② 作業前應實施檢點","③ 作業完畢人員離開座位時，應關閉動力並拉上手煞車","④ 載貨荷重不得超過該機械所能承受最大荷重"],"ans":[2,3,4]},
+  {"id":"w3-411","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些是電線絕緣劣化的可能原因？","opts":["① 熱","② 濕度","③ 還原作用","④ 氧化作用"],"ans":[1,2,4]},
+  {"id":"w3-412","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些會使電路發生過電流？","opts":["① 電氣設備過載","② 電路短路","③ 電路漏電","④ 電路斷路"],"ans":[1,2,3]},
+  {"id":"w3-414","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬機械本質安全化之作為或裝置？","opts":["① 安全護具","② 安全係數之考量","③ 安全閥","④ 連鎖裝置"],"ans":[2,3,4]},
+  {"id":"w3-420","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些為燃燒四要素？","opts":["① 連鎖反應","② 燃燒上下限","③ 燃料","④ 閃火點"],"ans":[1,3]},
+  {"id":"w3-422","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）防止火災爆炸首要管制火源，請問下列哪些為造成火災爆炸之可能火源？","opts":["① 高溫熱表面","② 靜電","③ 金屬撞擊","④ 音波振動"],"ans":[1,2,3]},
+  {"id":"w3-424","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些為施工架倒塌可能之原因？","opts":["① 施工架未設繫牆桿與構造物連接","② 施工架未設安全上下設備","③ 以斜撐材作適當之支撐","④ 施工架上之載重超過其荷重限制"],"ans":[1,4]},
+  {"id":"w3-426","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）依危險性機械及設備安全檢查規則規定，下列哪些危險性設備設置完成時應向檢查機構申請竣工檢查？","opts":["① 鍋爐","② 第一種壓力容器","③ 高壓氣體特定設備","④ 高壓氣體容器"],"ans":[1,2,3]},
+  {"id":"w3-431","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）風險是由危害事件之下列哪些組合，以判定風險等級？","opts":["① 嚴重度","② 辨識度","③ 可能性","④ 控制性"],"ans":[1,3]},
+  {"id":"w3-433","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些是生物性危害考量的議題？","opts":["① 感染","② 過敏","③ 中毒","④ 缺氧"],"ans":[1,2,3]},
+  {"id":"w3-434","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）缺氧及高濃度有害物工作場所，勞工可使用哪些呼吸防護具？","opts":["① 空氣呼吸器","② 防塵口罩","③ 防毒口罩","④ 輸氣管面罩"],"ans":[1,4]},
+  {"id":"w3-444","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）身體質量指數(BMI)之計算公式中包含下列哪些？","opts":["① 身高","② 腰圍","③ 臀圍","④ 體重"],"ans":[1,4]},
+  {"id":"w3-450","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）使用可燃性氣體測定器能測出下列哪些？","opts":["① 可燃性氣體實際濃度","② 可燃性氣體種類","③ 有無可燃性氣體存在","④ 可燃性氣體之%LEL"],"ans":[3,4]},
+  {"id":"w3-455","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些措施可以提昇通風換氣效能？","opts":["① 吹吸式氣罩改為外裝式氣罩","② 包圍式氣罩改裝為捕捉式氣罩","③ 縮短抽氣口與有害物發生源之距離","④ 氣罩加裝凸緣(flange)"],"ans":[3,4]},
+  {"id":"w3-456","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些參數數值增加時，可以減少局部排氣裝置之壓力損失？","opts":["① 氣罩壓力損失係數","② 氣罩進入係數","③ 肘管曲率半徑","④ 合流管合流角度"],"ans":[2,3]},
+  {"id":"w3-457","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）依職業安全衛生設施規則規定，雇主對於作業場所之易燃性液體蒸氣或可燃性氣體之濃度，達爆炸下限值之30%以上時，應即刻辦理下列哪些措施？","opts":["① 使勞工佩戴合適個人防護具，即可在原場所繼續操作機具","② 使勞工退避至安全場所，並加強作業場所之通風","③ 停止使用煙火及其他有導致點火源之虞之機具","④ 啟動廠區高壓自動灑水滅火系統，對空間進行大範圍降溫"],"ans":[2,3]},
+
+  // 共同科目 90006~90009
+  { id:"c6-1", group:"common", item:"90006", cat:"90006 職業安全衛生", type:"mcq", multi:false, q:"依勞動基準法規定，延長工作時間連同正常工作時間，每日不得超過多少小時？", opts:["① 10小時","② 11小時","③ 12小時","④ 15小時"], ans:[3] },
+  { id:"c6-2", group:"common", item:"90006", cat:"90006 職業安全衛生", type:"mcq", multi:false, q:"發生死亡職災時，雇主應於多少小時內通報勞動檢查機構？", opts:["① 8小時","② 12小時","③ 24小時","④ 48小時"], ans:[1] },
+  { id:"c7-1", group:"common", item:"90007", cat:"90007 工作倫理與道德", type:"mcq", multi:false, q:"發明專利權保護期限為何？", opts:["① 5年","② 20年","③ 50年","④ 無期限"], ans:[2] },
+  { id:"c8-1", group:"common", item:"90008", cat:"90008 環境保護", type:"mcq", multi:false, q:"世界環境日是在每一年的哪一日？", opts:["① 3月8日","② 6月5日","③ 11月12日","④ 4月10日"], ans:[2] },
+  { id:"c9-1", group:"common", item:"90009", cat:"90009 節能減碳", type:"mcq", multi:false, q:"公眾出入之營業場所，室內冷氣溫度平均值不得低於攝氏幾度？", opts:["① 26","② 25","③ 24","④ 22"], ans:[1] },
+
+  // 術科計算題
+  { id:"calc-01", group:"calc", item:"WBGT", cat:"綜合溫度熱指數(WBGT)", type:"calc", q:"某一工作環境測得乾球溫度 35°C、自然濕球溫度 26.8°C、黑球溫度 37°C，為室內無日曬環境，WBGT 為多少°C？", answer:29.9, tolerance:0.1, unit:"°C", formula:"WBGT = 0.7×Tnwb + 0.3×Tgb", explanation:"0.7×26.8 + 0.3×37 = 18.76 + 11.1 = 29.86 ≈ 29.9°C" },
+  { id:"calc-02", group:"calc", item:"噪音", cat:"噪音暴露與音壓級", q:"2 台相同機械於 5 公尺處測定皆為 88 dB，同時開啟合成音壓級為多少 dB？", answer:91.0, tolerance:0.2, unit:"dB", formula:"SPL = 10×log10(n) + L", explanation:"88 + 10×log10(2) = 88 + 3.01 = 91.0 dB" },
+  { id:"calc-03", group:"calc", item:"電氣", cat:"電氣安全", q:"110V 下人員全身濕透電阻 5000Ω，感電電流為多少 mA？", answer:22, tolerance:0.2, unit:"mA", formula:"I = V / R", explanation:"110 / 5000 = 0.022 A = 22 mA" },
+  { id:"calc-04", group:"calc", item:"職災", cat:"職災統計與其他", q:"漢頓企業 FR=40、SR=10,000，總合傷害指數 FSI 為多少？（整數）", answer:20, tolerance:0.05, unit:"", formula:"FSI = √((FR × SR) / 1000)", explanation:"√((40 × 10000) / 1000) = √400 = 20" }
+];
+
+// ========== 狀態管理 ==========
+const STORE_KEY = "osha_22200_nordic_v3";
+const defaultState = () => ({
+  dark: false,
+  sound: true,
+  fontScale: 1.0,
+  adminPwd: "5168",
+  adminOpen: false,
+  instantAns: false,
+  records: {}, // id -> { val, correct }
+  favs: {},    // id -> true
+  customBank: null
+});
+let st = loadState();
+function loadState() {
+  try { return Object.assign(defaultState(), JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); }
+  catch { return defaultState(); }
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch {} }
+function getBank() { return (Array.isArray(st.customBank) && st.customBank.length) ? st.customBank : DEFAULT_BANK; }
+
+let view = "home"; // home | acad | prac | quiz
+let session = null;
+
+// ========== Helpers ==========
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+function copyText(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch {}
+  document.body.removeChild(ta);
+}
+function beep(ok) {
+  if (!st.sound) return;
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = ok ? "sine" : "sawtooth";
+    o.frequency.value = ok ? 660 : 220;
+    g.gain.setValueAtTime(0.08, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.16);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + 0.18);
+  } catch {}
+}
+function applyTheme() {
+  document.documentElement.classList.toggle("dark", !!st.dark);
+  document.getElementById("btnDark").textContent = st.dark ? "☀️" : "🌙";
+  document.getElementById("btnSound").textContent = st.sound ? "🔊" : "🔇";
+}
+function toggleDark() { st.dark = !st.dark; save(); applyTheme(); }
+function toggleSound() { st.sound = !st.sound; save(); applyTheme(); showToast(st.sound ? "已開啟音效" : "已關閉音效"); }
+function shareApp() {
+  const txt = "22200 職安乙級備考工作台（學科測試＋術科計算題）";
+  if (navigator.share) navigator.share({ title: txt, text: txt }).catch(() => {});
+  else { copyText(txt); showToast("已複製分享文字"); }
+}
+function isExactMatch(picked, ans) {
+  const a = [...(picked || [])].sort((x, y) => x - y).join(",");
+  const b = [...(ans || [])].sort((x, y) => x - y).join(",");
+  return a === b && a.length > 0;
+}
+function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+// ========== Navigation ==========
+function goHome() { session = null; view = "home"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+function goAcad() { session = null; view = "acad"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+function goPrac() { session = null; view = "prac"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+function startQuiz(title, items) {
+  if (!items.length) { showToast("目前沒有符合條件的題目"); return; }
+  session = { title, items, idx: 0, picked: [], lastInput: "", locked: false, lastOk: false };
+  view = "quiz";
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ========== Render Router ==========
+function render() {
+  applyTheme();
+  const main = document.getElementById("appMain");
+  const footer = document.getElementById("quizFooter");
+  if (view === "quiz" && session) {
+    footer.classList.remove("hidden");
+    renderQuiz(main);
+  } else {
+    footer.classList.add("hidden");
+    if (view === "home") renderHome(main);
+    else if (view === "acad") renderAcadDashboard(main);
+    else if (view === "prac") renderPracCats(main);
+  }
+}
+
+function renderHome(main) {
+  const bank = getBank();
+  const acadCount = bank.filter(q => q.group === "acad" || q.group === "common").length;
+  const calcCount = bank.filter(q => q.group === "calc").length;
+  main.innerHTML = `
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+      <button onclick="goAcad()" class="card p-6 text-left hover:border-[#0F766E] transition group">
+        <div class="w-12 h-12 rounded-2xl bg-teal-100 dark:bg-teal-900/50 text-[#0F766E] dark:text-teal-300 flex items-center justify-center text-2xl mb-4">📚</div>
+        <div class="text-xs font-extrabold text-[#0F766E] dark:text-teal-400">TRACK A</div>
+        <h2 class="text-xl font-black mt-1">學科測試</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">22200 專業科目 + 共同科目（目前收錄 ${acadCount} 題）</p>
+        <div class="mt-4 text-sm font-extrabold text-[#0F766E] dark:text-teal-300 group-hover:translate-x-1 transition">進入學科練習 →</div>
+      </button>
+
+      <button onclick="goPrac()" class="card p-6 text-left hover:border-[#EA580C] transition group">
+        <div class="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-900/50 text-[#EA580C] dark:text-orange-300 flex items-center justify-center text-2xl mb-4">🧮</div>
+        <div class="text-xs font-extrabold text-[#EA580C] dark:text-orange-400">TRACK B</div>
+        <h2 class="text-xl font-black mt-1">術科計算題</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">附內建科學計算機與手寫草稿畫布（目前收錄 ${calcCount} 題）</p>
+        <div class="mt-4 text-sm font-extrabold text-[#EA580C] dark:text-orange-300 group-hover:translate-x-1 transition">進入計算題練習 →</div>
+      </button>
+    </div>
+
+    <footer class="pt-5 border-t border-slate-200 dark:border-[#233834] text-center text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+      <p class="font-bold text-slate-700 dark:text-slate-300">22200 職業安全衛生管理乙級＆術科計算題備考工作台</p>
+      <p class="mt-1">題庫更新或錯誤回報：<a href="mailto:joypark.s530@gmail.com" class="text-[#0F766E] dark:text-teal-400 font-bold hover:underline">joypark.s530@gmail.com</a></p>
+      <p class="mt-1">※ 本程式僅供離線學習練習使用，正式檢定內容與標準請以勞動部技能檢定中心公告為準。</p>
+    </footer>
+  `;
+}
+
+function renderAcadDashboard(main) {
+  const bank = getBank();
+  const acadAll = bank.filter(q => q.group === "acad");
+  const done = acadAll.filter(q => st.records[q.id]).length;
+  const ok = acadAll.filter(q => st.records[q.id]?.correct).length;
+  const wrong = acadAll.filter(q => st.records[q.id] && !st.records[q.id].correct);
+  const fav = acadAll.filter(q => st.favs[q.id]);
+  const acc = done ? Math.round((ok / done) * 100) : 0;
+  const pct = acadAll.length ? Math.round((done / acadAll.length) * 100) : 0;
+
+  const w01 = acadAll.filter(q => q.item === "01");
+  const w02 = acadAll.filter(q => q.item === "02");
+  const w03 = acadAll.filter(q => q.item === "03");
+  const singleAll = acadAll.filter(q => !q.multi);
+  const multiAll = acadAll.filter(q => q.multi);
+
+  const commonSpecs = [
+    ["90006", "職業安全衛生"],
+    ["90007", "工作倫理與道德"],
+    ["90008", "環境保護"],
+    ["90009", "節能減碳"]
+  ];
+
+  main.innerHTML = `
+    <div class="mb-3">
+      <button onclick="goHome()" class="text-sm font-bold text-[#0F766E] dark:text-teal-400">← 返回首頁</button>
+    </div>
+
+    <!-- 學習進度總覽 -->
+    <section class="card p-5 mb-5">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="font-extrabold text-base flex items-center gap-2">📊 學習進度總覽</div>
+        <div class="font-extrabold text-sm text-[#EA580C]">${acc}% 正確率</div>
+      </div>
+      <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-4">
+        <div class="h-full bg-gradient-to-r from-[#0F766E] to-[#EA580C] rounded-full transition-all" style="width:${pct}%"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="text-lg sm:text-2xl font-black">${done} <span class="text-xs font-bold text-slate-400">/ ${acadAll.length}</span></div>
+          <div class="text-[11px] font-semibold text-slate-500 mt-0.5">已練習題數</div>
+        </div>
+        <button onclick='startQuiz("錯題待複習", ${JSON.stringify(wrong)})' class="rounded-xl p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800">
+          <div class="text-lg sm:text-2xl font-black text-rose-600 dark:text-rose-400">${wrong.length}</div>
+          <div class="text-[11px] font-semibold text-rose-600 dark:text-rose-300 mt-0.5">錯題待複習</div>
+        </button>
+        <button onclick='startQuiz("重點收藏題", ${JSON.stringify(fav)})' class="rounded-xl p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800">
+          <div class="text-lg sm:text-2xl font-black text-amber-600 dark:text-amber-400">${fav.length}</div>
+          <div class="text-[11px] font-semibold text-amber-600 dark:text-amber-300 mt-0.5">重點收藏題</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 功能 1：依工作項目順序練習（含合併之單/複選快速切換鈕） -->
+    <section class="card p-5 border-2 border-amber-400/80 mb-5">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black">功能 1</span>
+        <h2 class="font-extrabold text-base">依工作項目順序練習</h2>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+        單選題點選後立即鎖定並顯示對錯；點擊任一工作項目可再選擇要專攻單選、複選或單複選混合順序。
+      </p>
+
+      <!-- Merged Quick Question-Type Pills -->
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <button onclick='startQuiz("只練單選題", ${JSON.stringify(singleAll)})' class="py-2.5 px-2 rounded-xl bg-[#0F766E] text-white text-xs font-extrabold shadow-sm">
+          只練單選 <span class="opacity-80">(${singleAll.length})</span>
+        </button>
+        <button onclick='startQuiz("只練複選題", ${JSON.stringify(multiAll)})' class="py-2.5 px-2 rounded-xl bg-[#EA580C] text-white text-xs font-extrabold shadow-sm">
+          只練複選 <span class="opacity-80">(${multiAll.length})</span>
+        </button>
+        <button onclick='startQuiz("全部單複選順序", ${JSON.stringify([...singleAll, ...multiAll])})' class="py-2.5 px-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-extrabold shadow-sm">
+          全部順序 <span class="opacity-80">(${acadAll.length})</span>
+        </button>
+      </div>
+
+      <!-- 2x2 Work Item Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button onclick="openModeModal('01')" class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
+          <div class="flex justify-between text-[11px] font-bold mb-1">
+            <span class="text-[#EA580C]">工作項目 01</span>
+            <span class="text-slate-400">收錄 ${w01.length}（單 ${w01.filter(x=>!x.multi).length} / 複 ${w01.filter(x=>x.multi).length}）</span>
+          </div>
+          <div class="font-extrabold text-sm">職業安全衛生相關法規 →</div>
+        </button>
+
+        <button onclick="openModeModal('02')" class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
+          <div class="flex justify-between text-[11px] font-bold mb-1">
+            <span class="text-[#EA580C]">工作項目 02</span>
+            <span class="text-slate-400">收錄 ${w02.length}（單 ${w02.filter(x=>!x.multi).length} / 複 ${w02.filter(x=>x.multi).length}）</span>
+          </div>
+          <div class="font-extrabold text-sm">職業安全衛生計畫及管理 →</div>
+        </button>
+
+        <button onclick="openModeModal('03')" class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
+          <div class="flex justify-between text-[11px] font-bold mb-1">
+            <span class="text-[#EA580C]">工作項目 03</span>
+            <span class="text-slate-400">收錄 ${w03.length}（單 ${w03.filter(x=>!x.multi).length} / 複 ${w03.filter(x=>x.multi).length}）</span>
+          </div>
+          <div class="font-extrabold text-sm">專業課程 →</div>
+        </button>
+
+        <button onclick="openModeModal('all')" class="p-4 rounded-xl bg-[#EA580C] text-white text-left shadow hover:brightness-105 transition">
+          <div class="flex justify-between text-[11px] font-bold mb-1 opacity-90">
+            <span>全部工作項目循序</span>
+            <span class="px-2 py-0.5 rounded bg-black/20">共 ${acadAll.length} 題</span>
+          </div>
+          <div class="font-extrabold text-sm">01→02→03 循序總練習 →</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 共同科目 (90006~90009) -->
+    <section class="card p-5">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="font-extrabold text-sm sm:text-base">共同科目練習（90006–90009）</h3>
+        <span class="text-[11px] text-slate-400">可從後台匯入完整 100 題 JSON</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        ${commonSpecs.map(([code, name]) => {
+          const items = bank.filter(q => q.item === code);
+          return `
+            <button onclick='startQuiz(${JSON.stringify(code + " " + name)}, ${JSON.stringify(items)})' class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
+              <div class="text-[11px] font-extrabold text-[#0F766E] dark:text-teal-400">${code}</div>
+              <div class="font-bold text-sm mt-0.5">${name}</div>
+              <div class="text-[11px] text-slate-400 mt-1">已收錄 ${items.length} / 100 題</div>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function openModeModal(itemCode) {
+  const bank = getBank().filter(q => q.group === "acad");
+  const pool = itemCode === "all" ? bank : bank.filter(q => q.item === itemCode);
+  const singles = pool.filter(q => !q.multi);
+  const multis = pool.filter(q => q.multi);
+  const label = itemCode === "all" ? "01→02→03 全部工作項目" : `工作項目 ${itemCode}`;
+
+  document.getElementById("modeModalSub").textContent = `順序練習：${label} • 收錄單選 ${singles.length} 題 / 複選 ${multis.length} 題`;
+  document.getElementById("modeModalBody").innerHTML = `
+    <button onclick='closeModal("modeModal");startQuiz("${label}（單選）", ${JSON.stringify(singles)})' class="w-full p-3.5 rounded-2xl border-2 border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 flex items-center justify-between text-left">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-sky-600 font-black">①</span>
+        <div><div class="font-extrabold text-sm">先專攻單選題</div><div class="text-xs text-slate-500">本次僅練習單選題</div></div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-sky-100 dark:bg-sky-900 text-sky-800 dark:text-sky-200 text-xs font-bold">單選 ${singles.length} 題</span>
+    </button>
+
+    <button onclick='closeModal("modeModal");startQuiz("${label}（複選）", ${JSON.stringify(multis)})' class="w-full p-3.5 rounded-2xl border-2 border-purple-200 dark:border-purple-800 bg-purple-50/70 dark:bg-purple-950/40 flex items-center justify-between text-left">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-purple-600 font-black">☑</span>
+        <div><div class="font-extrabold text-sm">先專攻複選題</div><div class="text-xs text-slate-500">本次僅練習複選題</div></div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 text-xs font-bold">複選 ${multis.length} 題</span>
+    </button>
+
+    <button onclick='closeModal("modeModal");startQuiz("${label}（先單→後複）", ${JSON.stringify([...singles, ...multis])})' class="w-full p-3.5 rounded-2xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/40 flex items-center justify-between text-left">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-amber-700 font-black text-xs">①→☑</span>
+        <div><div class="font-extrabold text-sm">全部混合（先單選 → 後複選）</div><div class="text-xs text-slate-500">先做完單選題，接著進入複選題</div></div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">共 ${pool.length} 題</span>
+    </button>
+
+    <button onclick='closeModal("modeModal");startQuiz("${label}（先複→後單）", ${JSON.stringify([...multis, ...singles])})' class="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 flex items-center justify-between text-left">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-black text-xs">☑→①</span>
+        <div><div class="font-extrabold text-sm">全部混合（先複選 → 後單選）</div><div class="text-xs text-slate-500">先做完複選題，接著進入單選題</div></div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-xs font-bold">共 ${pool.length} 題</span>
+    </button>
+  `;
+  openModal("modeModal");
+}
+
+function renderPracCats(main) {
+  const calcs = getBank().filter(q => q.group === "calc");
+  const catMap = {};
+  calcs.forEach(q => { (catMap[q.cat] ||= []).push(q); });
+  main.innerHTML = `
+    <div class="flex items-center justify-between mb-4">
+      <button onclick="goHome()" class="text-sm font-bold text-[#0F766E] dark:text-teal-400">← 返回首頁</button>
+      <button onclick='startQuiz("全部計算題練習", ${JSON.stringify(calcs)})' class="px-4 py-2 rounded-xl bg-[#EA580C] text-white text-xs font-extrabold shadow">全部開始（${calcs.length} 題）</button>
+    </div>
+    <div class="space-y-3">
+      ${Object.entries(catMap).map(([cat, items]) => `
+        <div class="card p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base">${cat}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">共 ${items.length} 題</p>
+          </div>
+          <button onclick='startQuiz(${JSON.stringify(cat)}, ${JSON.stringify(items)})' class="px-4 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold">練習 ▶</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// ========== Quiz View ==========
+function renderQuiz(main) {
+  const q = session.items[session.idx];
+  const isFav = !!st.favs[q.id];
+  const isWrongRec = st.records[q.id] && !st.records[q.id].correct;
+  const pts = q.multi ? 2 : 1;
+
+  main.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <button onclick="${q.group==='calc' ? 'goPrac()' : 'goAcad()'}" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">← 返回</button>
+      <div class="flex items-center gap-1.5">
+        <select onchange="jumpTo(Number(this.value))" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold">
+          ${session.items.map((_, i) => `<option value="${i}" ${i===session.idx?'selected':''}>第 ${i+1} / ${session.items.length} 題</option>`).join("")}
+        </select>
+        <button onclick="st.fontScale=Math.min(1.4,+(st.fontScale+0.1).toFixed(2));save();render();" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold">A+</button>
+        <button onclick="st.fontScale=Math.max(0.85,+(st.fontScale-0.1).toFixed(2));save();render();" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold">A-</button>
+      </div>
+    </div>
+
+    <div class="card p-5">
+      <!-- Top tags matching 5559.jpg -->
+      <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">${q.cat}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 text-xs font-bold">${q.type==='calc' ? '計算題' : (q.multi ? '複選題' : '單選題')}</span>
+          ${q.type==='mcq' ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-bold">${pts} 分</span>` : ""}
+        </div>
+        <div class="flex items-center gap-1.5">
+          ${isWrongRec ? `<button onclick="removeWrong('${q.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 text-emerald-700 dark:text-emerald-300 text-xs font-bold">✓ 移出錯題</button>` : ""}
+          <button onclick="toggleFav('${q.id}')" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${isFav ? 'bg-amber-100 dark:bg-amber-900/40 border-amber-400 text-amber-800 dark:text-amber-200' : 'border-slate-300 dark:border-slate-600'}">
+            ${isFav ? '★ 已收藏' : '☆ 收藏'}
+          </button>
+        </div>
+      </div>
+
+      <p class="font-bold leading-relaxed mb-5" style="font-size:${Math.round(17 * st.fontScale)}px;">${q.q}</p>
+
+      ${q.type === "calc" ? `
+        <div class="flex gap-2 mb-3">
+          <button onclick="openModal('calcModal')" class="px-4 py-2 rounded-xl bg-teal-100 dark:bg-teal-900/40 text-[#0F766E] dark:text-teal-200 text-xs font-extrabold">🧮 計算機</button>
+          <button onclick="openModal('canvasModal')" class="px-4 py-2 rounded-xl bg-orange-100 dark:bg-orange-900/40 text-[#EA580C] dark:text-orange-200 text-xs font-extrabold">✏️ 畫布</button>
+        </div>
+        <div class="relative">
+          <input type="number" step="any" id="calcAnsInput" value="${session.lastInput}" oninput="session.lastInput=this.value" ${session.locked ? 'disabled' : ''} placeholder="請輸入數值答案${q.unit ? '（' + q.unit + '）' : ''}" class="w-full px-4 py-3.5 text-lg font-bold rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-[#0F766E] outline-none" />
+          ${q.unit ? `<span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">${q.unit}</span>` : ""}
+        </div>
+      ` : `
+        <div class="space-y-2.5">
+          ${q.opts.map((opt, i) => {
+            const num = i + 1;
+            let cls = "w-full text-left px-4 py-3.5 rounded-xl border-2 font-semibold transition flex items-center justify-between gap-2 ";
+            let tag = "";
+            if (session.locked) {
+              if (q.ans.includes(num)) {
+                cls += "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200";
+                tag = `<span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-300 shrink-0">✓ 正解</span>`;
+              } else if (session.picked.includes(num)) {
+                cls += "border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200";
+                tag = `<span class="text-xs font-extrabold text-rose-600 dark:text-rose-300 shrink-0">✗ 誤選</span>`;
+              } else {
+                cls += "border-slate-200 dark:border-slate-700 opacity-60";
+              }
+            } else if (session.picked.includes(num)) {
+              cls += "border-[#0F766E] bg-teal-50 dark:bg-teal-950/40";
+            } else {
+              cls += "border-slate-200 dark:border-slate-700 hover:border-[#0F766E]";
+            }
+            return `<button class="${cls}" ${session.locked ? 'disabled' : ''} onclick="pickOpt(${num})"><span>${opt}</span>${tag}</button>`;
+          }).join("")}
+        </div>
+      `}
+
+      ${session.locked ? `
+        <div class="mt-4 p-4 rounded-xl border text-sm leading-relaxed ${session.lastOk ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-900 dark:text-emerald-100' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 text-rose-900 dark:text-rose-100'}">
+          ${q.type === "calc" ? `
+            <div class="font-extrabold text-base mb-1">${session.lastOk ? '✓ 作答正確！' : '✗ 作答錯誤'}｜正確答案：${q.answer}${q.unit||''}</div>
+            ${q.formula ? `<div class="font-mono text-xs bg-white/70 dark:bg-slate-900/50 px-2.5 py-1.5 rounded-lg my-1.5">公式：${q.formula}</div>` : ""}
+            <div><strong>解析：</strong>${q.explanation}</div>
+          ` : `
+            <div class="font-extrabold text-base">${session.lastOk ? '✓ 答對了！' : `✗ 答錯了！正確答案是 ${q.ans.map(n=>'①②③④'[n-1]).join('')}`}</div>
+            ${!session.lastOk ? `<div class="text-xs font-bold mt-1 text-amber-700 dark:text-amber-300">🔒 本題已鎖定不可修改，交卷將照常扣 ${pts} 分</div>` : ""}
+          `}
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  const midBtn = document.getElementById("midActionBtn");
+  if (session.locked) {
+    midBtn.textContent = "已鎖定（點下一題）";
+    midBtn.className = "flex-1 py-2.5 rounded-xl bg-slate-400 text-white font-extrabold text-sm";
+  } else {
+    midBtn.textContent = "確認作答（鎖定）";
+    midBtn.className = "flex-1 py-2.5 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm shadow";
+  }
+}
+
+function pickOpt(num) {
+  const q = session.items[session.idx];
+  if (session.locked) return;
+  if (q.multi) {
+    if (session.picked.includes(num)) session.picked = session.picked.filter(x => x !== num);
+    else session.picked.push(num);
+    render();
+  } else {
+    // 單選題：一選就立即鎖定並顯示對錯
+    session.picked = [num];
+    const ok = isExactMatch(session.picked, q.ans);
+    session.locked = true;
+    session.lastOk = ok;
+    st.records[q.id] = { val: session.picked, correct: ok };
+    save();
+    beep(ok);
+    render();
+  }
+}
+
+function handleMidAction() {
+  if (session.locked) { nextQ(); return; }
+  const q = session.items[session.idx];
+  let ok = false;
+  if (q.type === "calc") {
+    const raw = (session.lastInput ?? "").trim();
+    if (raw === "") { showToast("請先輸入數值答案"); return; }
+    ok = Math.abs(Number(raw) - Number(q.answer)) <= (q.tolerance ?? 0.05);
+    st.records[q.id] = { val: raw, correct: ok };
+  } else {
+    if (!session.picked.length) { showToast("請先選擇選項"); return; }
+    ok = isExactMatch(session.picked, q.ans);
+    st.records[q.id] = { val: session.picked, correct: ok };
+  }
+  session.locked = true;
+  session.lastOk = ok;
+  save();
+  beep(ok);
+  render();
+}
+
+function jumpTo(i) { session.idx = i; session.picked = []; session.lastInput = ""; session.locked = false; render(); }
+function prevQ() { if (session.idx > 0) jumpTo(session.idx - 1); }
+function nextQ() {
+  if (session.idx + 1 < session.items.length) jumpTo(session.idx + 1);
+  else { showToast("已完成本單元全部題目！"); goAcad(); }
+}
+function toggleFav(id) {
+  if (st.favs[id]) delete st.favs[id]; else st.favs[id] = true;
+  save(); render(); showToast(st.favs[id] ? "已加入收藏" : "已取消收藏");
+}
+function removeWrong(id) {
+  delete st.records[id]; save(); render(); showToast("已移出錯題本");
+}
+
+// ========== Admin Modal (Password: 5168) ==========
+function openAdmin() { openModal("adminModal"); renderAdminBody(); }
+function renderAdminBody() {
+  const el = document.getElementById("adminBody");
+  if (!st.adminOpen) {
+    el.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <strong class="text-base">🔒 管理者後台</strong>
+        <button onclick="closeModal('adminModal')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">關閉</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">請輸入管理密碼以進入設定與題庫匯入／匯出。</p>
+      <input type="password" id="admPwd" placeholder="請輸入管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 mb-3" />
+      <button onclick="unlockAdmin()" class="w-full py-2.5 rounded-xl bg-[#0F766E] text-white font-bold text-sm">登入後台</button>
+    `;
+    return;
+  }
+  el.innerHTML = `
+    <div class="flex items-center justify-between mb-4">
+      <strong class="text-base">⚙️ 管理設定與題庫</strong>
+      <button onclick="closeModal('adminModal')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">關閉</button>
+    </div>
+    <div class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 mb-1">匯入／匯出 JSON 題庫</label>
+        <textarea id="jsonBox" rows="5" placeholder='貼上 JSON 陣列...' class="w-full p-2.5 text-xs font-mono rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 mb-2"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="importBank()" class="px-3.5 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold">匯入覆蓋</button>
+          <button onclick="exportBank()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">匯出目前題庫</button>
+          <button onclick="st.customBank=null;save();render();showToast('已還原內建題庫');" class="px-3.5 py-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-bold">還原預設</button>
+        </div>
+      </div>
+      <button onclick="st.records={};st.favs={};save();render();showToast('已重置紀錄');" class="w-full py-2.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-200 font-bold text-xs">清除所有作答紀錄與收藏</button>
+      <button onclick="st.adminOpen=false;save();renderAdminBody();" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">鎖定後台</button>
+    </div>
+  `;
+}
+function unlockAdmin() {
+  if (document.getElementById("admPwd").value === st.adminPwd) {
+    st.adminOpen = true; save(); renderAdminBody(); showToast("已解鎖後台");
+  } else showToast("密碼錯誤");
+}
+function importBank() {
+  try {
+    const arr = JSON.parse(document.getElementById("jsonBox").value);
+    if (!Array.isArray(arr) || !arr.length) throw new Error();
+    st.customBank = arr; save(); render(); showToast(`成功匯入 ${arr.length} 題`);
+  } catch { showToast("JSON 格式錯誤"); }
+}
+function exportBank() {
+  const txt = JSON.stringify(getBank(), null, 2);
+  document.getElementById("jsonBox").value = txt; copyText(txt);
+  showToast("已匯出並複製 JSON");
+}
+
+// ========== Calculator & Scratchpad ==========
+let calcExpr = "";
+function calcCmd(k) {
+  if (k === "C") calcExpr = "";
+  else if (k === "BS") calcExpr = calcExpr.slice(0, -1);
+  else calcExpr += k;
+  document.getElementById("calcScreen").textContent = calcExpr || "0";
+}
+function calcEval() {
+  try {
+    const safe = calcExpr.replace(/sqrt\(/g, "Math.sqrt(").replace(/log10\(/g, "Math.log10(").replace(/\^/g, "**");
+    const res = Function('"use strict";return (' + safe + ')')();
+    if (!Number.isFinite(res)) throw new Error();
+    calcExpr = String(+res.toFixed(6));
+    document.getElementById("calcScreen").textContent = calcExpr;
+  } catch { document.getElementById("calcScreen").textContent = "Error"; }
+}
+function calcPaste() {
+  const inp = document.getElementById("calcAnsInput");
+  if (inp && calcExpr && calcExpr !== "Error") {
+    inp.value = calcExpr;
+    if (session) session.lastInput = calcExpr;
+    showToast("已填入：" + calcExpr);
+  }
+  closeModal("calcModal");
+}
+
+const pad = document.getElementById("drawPad"), ctx = pad.getContext("2d");
+let drawing = false, penMode = "draw";
+function setPen(m) {
+  penMode = m;
+  document.getElementById("penDrawBtn").className = m === "draw" ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F766E] text-white" : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800";
+  document.getElementById("penEraseBtn").className = m === "erase" ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F766E] text-white" : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800";
+}
+function clearPad() { ctx.clearRect(0, 0, pad.width, pad.height); }
+function getPadPos(e) {
+  const r = pad.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
+  return { x: (t.clientX - r.left) * (pad.width / r.width), y: (t.clientY - r.top) * (pad.height / r.height) };
+}
+pad.addEventListener("pointerdown", e => { drawing = true; const p = getPadPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+pad.addEventListener("pointermove", e => {
+  if (!drawing) return;
+  const p = getPadPos(e);
+  ctx.globalCompositeOperation = penMode === "erase" ? "destination-out" : "source-over";
+  ctx.lineWidth = penMode === "erase" ? 20 : 2.8;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = st.dark ? "#5EEAD4" : "#0F172A";
+  ctx.lineTo(p.x, p.y); ctx.stroke();
+});
+window.addEventListener("pointerup", () => { drawing = false; });
+
+// ========== GitHub Pages 自動載入外部題庫 JSON ==========
+let externalBank = [];
+const _origGetBank = getBank;
+getBank = function() {
+  if (Array.isArray(st.customBank) && st.customBank.length) return st.customBank;
+  return externalBank.length ? externalBank : DEFAULT_BANK;
+};
+
+async function loadExternalBanks() {
+  const files = ["w01.json", "w02.json", "w03.json", "common.json", "calc.json"];
+  const loaded = [];
+  for (const f of files) {
+    try {
+      const res = await fetch(f, { cache: "no-store" });
+      if (res.ok) {
+        const arr = await res.json();
+        if (Array.isArray(arr)) loaded.push(...arr);
+      }
+    } catch {}
+  }
+  if (loaded.length > 0) {
+    const map = new Map();
+    DEFAULT_BANK.forEach(q => map.set(q.id, q));
+    loaded.forEach(q => map.set(q.id, q));
+    externalBank = Array.from(map.values());
+    render();
+    showToast(`已自動載入外部題庫（共 ${externalBank.length} 題）`);
+  }
+}
+
+render();
+loadExternalBanks();
+</script>
+</body>
+</html>
