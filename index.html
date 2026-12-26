@@ -112,12 +112,12 @@
   </div>
 </div>
 
-<!-- 4-Option Question Type Selector Modal -->
+<!-- Question Type & Range Selector Modal -->
 <div id="modeModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('modeModal')">
   <div class="w-full max-w-md bg-white dark:bg-[#13201E] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-[#233834]">
     <div class="flex items-start justify-between gap-2 mb-4">
       <div>
-        <h3 class="text-lg font-black">請選擇本次練習題型</h3>
+        <h3 id="modeModalTitle" class="text-lg font-black">請選擇本次練習範圍</h3>
         <p id="modeModalSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
       </div>
       <button onclick="closeModal('modeModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-sm flex items-center justify-center">×</button>
@@ -192,88 +192,17 @@ const DEFAULT_BANK = [
   { id:"w1-1", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"勞動基準法計算職業災害補償引用「平均工資」一詞，係指災害發生之當日前多久期間內所得工資總額除以該期間之總日數所得之金額？", opts:["① 1個月","② 3個月","③ 6個月","④ 1年"], ans:[3] },
   { id:"w1-2", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依勞動基準法規定，勞工每幾日中至少應有一日休息作為例假？", opts:["① 5","② 6","③ 7","④ 14"], ans:[3] },
   { id:"w1-3", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依勞動基準法規定，勞工遭受職業災害後，雇主之職業災害補償原則為下列何者？", opts:["① 不論雇主有無過失責任，均應予以補償","② 視雇主有無過失決定補償與否","③ 視勞工有無過失決定補償與否","④ 視勞工是否提出要求決定補償與否"], ans:[1] },
-  { id:"w1-4", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依勞動基準法施行細則規定，勞工因職業災害死亡，雇主應於幾日內給予其遺屬喪葬費？", opts:["① 3","② 5","③ 10","④ 15"], ans:[1] },
-  { id:"w1-5", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依職業安全衛生法規定，在高溫場所工作之勞工，雇主不得使其每日工作時間超過多少小時？", opts:["① 4","② 5","③ 6","④ 7"], ans:[3] },
-  { id:"w1-6", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依缺氧症預防規則規定，缺氧危險作業場所係指空氣中氧氣濃度未達多少%之場所？", opts:["① 14","② 16","③ 18","④ 20"], ans:[3] },
-  { id:"w1-7", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"依危害性化學品標示及通識規則規定，安全資料表(SDS)應具有幾項內容？", opts:["① 6","② 8","③ 12","④ 16"], ans:[4] },
   { id:"w1-m1", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:true, q:"（複選）有關事業單位工作場所發生勞工死亡職業災害之處理，下列哪些正確？", opts:["① 事業單位應即採取必要措施","② 非經許可不得移動或破壞現場","③ 應於8小時內報告勞動檢查機構","④ 於當月職業災害統計月報表陳報者，得免8小時內報告"], ans:[1,2,3] },
-  { id:"w1-m2", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:true, q:"（複選）雇主對於高度在2公尺以上之工作場所邊緣及開口部分，應採取下列哪些防護措施？", opts:["① 護欄","② 安全網","③ 腳趾板","④ 護蓋"], ans:[1,2,4] },
 
   // 工作項目 02 職業安全衛生計畫及管理
   { id:"w2-1", group:"acad", item:"02", cat:"工作項目 02 計畫及管理", type:"mcq", multi:false, q:"下列何者為臺灣職業安全衛生管理系統之簡稱？", opts:["① VPP","② OHSAS 18001","③ TOSHMS","④ TS"], ans:[3] },
   { id:"w2-2", group:"acad", item:"02", cat:"工作項目 02 計畫及管理", type:"mcq", multi:false, q:"職業安全衛生管理系統所強調的P-D-C-A管理循環，係指哪些管理功能？", opts:["① 規劃－實施－檢查－改進","② 程序－執行－改進－考核","③ 規劃－發展－確認－改進","④ 計畫－檢討－執行－回饋"], ans:[1] },
-  { id:"w2-3", group:"acad", item:"02", cat:"工作項目 02 計畫及管理", type:"mcq", multi:false, q:"依職業安全衛生管理辦法規定，勞工人數未滿多少人之事業單位，得以執行紀錄或文件代替管理計畫？", opts:["① 30","② 50","③ 100","④ 300"], ans:[1] },
   { id:"w2-m1", group:"acad", item:"02", cat:"工作項目 02 計畫及管理", type:"mcq", multi:true, q:"（複選）職業安全衛生管理計畫之計畫目標須有哪些特性？", opts:["① 可達成的","② 模糊的","③ 越高越好","④ 可量測的"], ans:[1,4] },
 
-  // 工作項目 03 專業課程（精選重點單/複選）
-  {"id":"w3-1","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依職業安全衛生設施規則規定，低壓係指多少伏特以下之電壓？","opts":["① 220","② 380","③ 110","④ 600"],"ans":[4]},
-  {"id":"w3-2","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"消除不安全的狀況及行為所採4E政策係指除工程、教育、執行外，還包括下列何者？","opts":["① 教養","② 永恆","③ 熱心","④ 宣傳"],"ans":[3]},
-  {"id":"w3-3","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"將要與不要的物品加以區分，是指5S中之下列何者？","opts":["① 整理","② 整頓","③ 清掃","④ 清潔"],"ans":[1]},
-  {"id":"w3-4","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"需要的物品要能很快的拿到，是指5S中之下列何者？","opts":["① 整頓","② 整理","③ 清掃","④ 清潔"],"ans":[1]},
-  {"id":"w3-5","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"對於經常使用手部從事劇烈局部振動作業時，易造成下列何種職業病？","opts":["① 白指症","② 皮膚病","③ 高血壓","④ 中風"],"ans":[1]},
-  {"id":"w3-6","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"在25℃一大氣壓下時，氣態有害物之克摩爾體積為多少公升？","opts":["① 22.4","② 24.45","③ 25","④ 760"],"ans":[2]},
-  {"id":"w3-7","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者防止感電效果最佳？","opts":["① 感電防止用漏電斷路器","② 無熔絲開關","③ 保險絲","④ 消弧開關"],"ans":[1]},
-  {"id":"w3-8","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"漏電斷路器之性能中，高感應型者係指額定動作電流在多少毫安培以下？","opts":["① 30","② 35","③ 40","④ 45"],"ans":[1]},
-  {"id":"w3-9","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"高速型之漏電斷路器，在額定動作電流下，其動作時間需在多少秒以內？","opts":["① 0.1","② 0.5","③ 1.0","④ 2.0"],"ans":[1]},
-  {"id":"w3-10","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"第三種地線、電路對地電壓在150伏特以下時，接地電阻應保持在幾歐姆以下？","opts":["① 5","② 50","③ 100","④ 150"],"ans":[3]},
-  {"id":"w3-11","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何種災害類型佔重大職業災害最高的比率？","opts":["① 墜落","② 感電","③ 捲夾","④ 倒崩塌"],"ans":[1]},
-  {"id":"w3-12","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依衛生福利部公告的民眾版CPR參考指引摘要表，胸部按壓每分鐘應該要幾次？","opts":["① 1~2","② 12~15","③ 72","④ 100~120"],"ans":[4]},
-  {"id":"w3-13","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"施行心肺復甦術，按壓與吹氣次數比為何？","opts":["① 30:1","② 30:2","③ 15:1","④ 15:2"],"ans":[2]},
-  {"id":"w3-14","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"目前成人身體質量指數(BMI)正常範圍之上限為何？","opts":["① 24","② 27","③ 30","④ 35"],"ans":[1]},
-  {"id":"w3-15","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"可燃性金屬如鉀、鈉、鎂等引起之火災稱為何類火災？","opts":["① 甲(A)","② 乙(B)","③ 丙(C)","④ 丁(D)"],"ans":[4]},
-  {"id":"w3-16","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"汽油桶發生火災，不宜使用下列何種滅火劑？","opts":["① 水","② 乾粉","③ 二氧化碳","④ 泡沫"],"ans":[1]},
-  {"id":"w3-17","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"以鹵化烷類滅火之方法，主要是利用何種滅火原理？","opts":["① 冷卻法降低溫度","② 窒息法阻斷氧氣","③ 移除法除去可燃物","④ 抑制連鎖反應"],"ans":[4]},
-  {"id":"w3-18","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依職業安全衛生設施規則規定，勞工在高度多少公尺以上場所作業時，雇主應有防止勞工墜落之措施？","opts":["① 1.5","② 2","③ 3","④ 5"],"ans":[2]},
-  {"id":"w3-19","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"高度2公尺以上作業遇強風大雨應停止作業，所謂強風係指10分鐘平均風速達每秒多少公尺以上？","opts":["① 10","② 20","③ 30","④ 40"],"ans":[1]},
-  {"id":"w3-20","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"在石綿板、鐵皮板等易踏穿材料構築之屋頂作業，應於屋架上設置寬度多少公分以上之踏板？","opts":["① 10","② 20","③ 30","④ 40"],"ans":[3]},
-  {"id":"w3-301","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者為降低工作場所噪音最根本的方法？","opts":["① 佩戴耳塞","② 實施輪班","③ 從噪音發生源改善或減低音量","④ 實施健康檢查"],"ans":[3]},
-  {"id":"w3-302","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依職業安全衛生設施規則規定，勞工工作場所因機械設備所發生之聲音為A權衡噪音音壓級90分貝以上之工作日容許暴露時間為幾小時？","opts":["① 6","② 8","③ 10","④ 12"],"ans":[2]},
-  {"id":"w3-303","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"在噪音環境中，下列何種頻率之聲音對人耳最容易造成聽力損失？","opts":["① 500 Hz","② 1000 Hz","③ 2000 Hz","④ 4000 Hz"],"ans":[4]},
-  {"id":"w3-304","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"使用局部排氣裝置時，氣罩應儘量設於何處？","opts":["① 遠離發生源","② 接近發生源","③ 牆角處","④ 天花板上方"],"ans":[2]},
-  {"id":"w3-305","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何種氣罩之捕集效率最高？","opts":["① 外裝式氣罩","② 包圍式氣罩","③ 吹吸式氣罩","④ 接收式氣罩"],"ans":[2]},
-  {"id":"w3-306","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"局部排氣裝置之排氣機應設置於空氣清淨裝置之何處？","opts":["① 上游","② 下游","③ 平行位置","④ 任意位置"],"ans":[2]},
-  {"id":"w3-307","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"利用空氣稀釋有害物濃度之換氣方式稱為下列何者？","opts":["① 局部排氣","② 整體換氣","③ 密閉設備","④ 空氣清淨"],"ans":[2]},
-  {"id":"w3-308","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者非屬作業環境監測採樣策略之目的？","opts":["① 評估勞工暴露實態","② 確認控制設施效能","③ 計算勞工加班費","④ 確認是否符合法令規定"],"ans":[3]},
-  {"id":"w3-309","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"檢知管測定有害氣體濃度之優點為下列何者？","opts":["① 精密度極高","② 可迅速得知概略濃度","③ 不受干擾氣體影響","④ 可作長期連續監測"],"ans":[2]},
-  {"id":"w3-310","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者常用於測定空氣中總粉塵之採樣介質？","opts":["① 活性碳管","② 矽膠管","③ 濾紙","④ 衝擊瓶"],"ans":[3]},
-  {"id":"w3-311","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"測定綜合溫度熱指數(WBGT)時，下列何種溫度計不須使用？","opts":["① 乾球溫度計","② 自然濕球溫度計","③ 黑球溫度計","④ 紅外線測溫槍"],"ans":[4]},
-  {"id":"w3-312","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"計算室內無日曬環境之綜合溫度熱指數(WBGT)時，自然濕球溫度之權重為多少？","opts":["① 0.1","② 0.2","③ 0.3","④ 0.7"],"ans":[4]},
-  {"id":"w3-313","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"計算戶外有日曬環境之綜合溫度熱指數(WBGT)時，乾球溫度之權重為多少？","opts":["① 0.1","② 0.2","③ 0.3","④ 0.7"],"ans":[1]},
-  {"id":"w3-314","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"一般辦公場所之人工照明照度標準，依規定應在多少米燭光(Lux)以上？","opts":["① 100","② 200","③ 300","④ 500"],"ans":[3]},
-  {"id":"w3-315","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"失能傷害頻率(FR)之計算基礎為每多少經歷工時所發生之失能傷害人次數？","opts":["① 一萬","② 十萬","③ 一百萬","④ 一千萬"],"ans":[3]},
-  {"id":"w3-316","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"失能傷害嚴重率(SR)之計算基礎為每百萬經歷工時所發生之下列何者？","opts":["① 失能傷害人次數","② 損失總日數","③ 醫療總費用","④ 停工總時數"],"ans":[2]},
-  {"id":"w3-317","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"依我國職業災害統計標準，勞工因職業災害死亡1人，其損失日數應以多少日計？","opts":["① 3000","② 4500","③ 6000","④ 7500"],"ans":[3]},
-  {"id":"w3-318","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"總合傷害指數(FSI)之計算公式為何？","opts":["① (FR×SR)/1000","② √((FR×SR)/1000)","③ FR+SR","④ FR/SR"],"ans":[2]},
-  {"id":"w3-319","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"下列何者屬於暫時全失能傷害？","opts":["① 死亡","② 永久全失能","③ 永久部分失能","④ 受傷未能於次日恢復正常工作，經數日休養後痊癒"],"ans":[4]},
-  {"id":"w3-320","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":false,"q":"職業災害調查之主要目的為何？","opts":["① 追究個人刑責","② 扣發員工獎金","③ 找出根本原因並採取預防再發措施","④ 減少保險理賠"],"ans":[3]},
-  {"id":"w3-m1","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）電氣火災可以使用下列哪些滅火劑滅火？","opts":["① 化學性泡沫","② 二氧化碳","③ ABC 乾粉","④ 水"],"ans":[2,3]},
-  {"id":"w3-m2","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬感電防止對策？","opts":["① 安全電壓法","② 隔離或遙控方式","③ 增加電路之對地電壓","④ 接地方式"],"ans":[1,2,4]},
-  {"id":"w3-m3","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬於防止靜電危害之有效措施？","opts":["① 接地","② 增加環境相對濕度","③ 使用導電性材料","④ 減少摩擦速度"],"ans":[1,2,3,4]},
-  {"id":"w3-m4","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬於局部排氣裝置之主要組成元件？","opts":["① 氣罩","② 導管","③ 排氣機","④ 空氣清淨裝置"],"ans":[1,2,3,4]},
-  {"id":"w3-m5","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬於物理性危害因子？","opts":["① 噪音","② 異常氣壓","③ 游離輻射","④ 有機溶劑"],"ans":[1,2,3]},
-  {"id":"w3-m6","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）實施高架作業時，下列哪些防護設施可用於防止勞工墜落？","opts":["① 護欄","② 護蓋","③ 安全網","④ 背負式安全帶"],"ans":[1,2,3,4]},
-  {"id":"w3-m7","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）關於滅火原理，下列哪些配對正確？","opts":["① 用水冷卻為冷卻法","② 關閉進料口為隔離法","③ 密閉燃燒空間為窒息法","④ 海龍滅火為抑制連鎖反應"],"ans":[1,2,3,4]},
-  {"id":"w3-m8","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）缺氧危險作業場所應採取下列哪些安全措施？","opts":["① 實施換氣","② 測定氧氣及硫化氫濃度","③ 置監視人員","④ 備置空氣呼吸器等防護具"],"ans":[1,2,3,4]},
-  {"id":"w3-m9","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬於個人防護具(PPE)？","opts":["① 安全帽","② 防毒面具","③ 局部排氣裝置","④ 安全帶"],"ans":[1,2,4]},
-  {"id":"w3-m10","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些為熱危害可能引起之疾病或症狀？","opts":["① 中暑","② 熱衰竭","③ 熱痙攣","④ 白指症"],"ans":[1,2,3]},
-  {"id":"w3-407","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些會影響事業單位的安全衛生狀態？","opts":["① 作業環境產生變化","② 人事異動","③ 上班形態改變","④ 股市漲跌"],"ans":[1,2,3]},
-  {"id":"w3-408","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）有關工作場所作業安全，下列哪些正確？","opts":["① 毒性及腐蝕性物質存放在安全處所","② 有害揮發性物質隨時加蓋","③ 機械運轉中從事上油作業","④ 佩戴適合之防護具"],"ans":[1,2,4]},
-  {"id":"w3-409","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）有關堆高機搬運作業，下列哪些正確？","opts":["① 載物行駛中可搭乘人員","② 作業前應實施檢點","③ 作業完畢人員離開座位時，應關閉動力並拉上手煞車","④ 載貨荷重不得超過該機械所能承受最大荷重"],"ans":[2,3,4]},
-  {"id":"w3-411","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些是電線絕緣劣化的可能原因？","opts":["① 熱","② 濕度","③ 還原作用","④ 氧化作用"],"ans":[1,2,4]},
-  {"id":"w3-412","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些會使電路發生過電流？","opts":["① 電氣設備過載","② 電路短路","③ 電路漏電","④ 電路斷路"],"ans":[1,2,3]},
-  {"id":"w3-414","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些屬機械本質安全化之作為或裝置？","opts":["① 安全護具","② 安全係數之考量","③ 安全閥","④ 連鎖裝置"],"ans":[2,3,4]},
-  {"id":"w3-420","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些為燃燒四要素？","opts":["① 連鎖反應","② 燃燒上下限","③ 燃料","④ 閃火點"],"ans":[1,3]},
-  {"id":"w3-422","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）防止火災爆炸首要管制火源，請問下列哪些為造成火災爆炸之可能火源？","opts":["① 高溫熱表面","② 靜電","③ 金屬撞擊","④ 音波振動"],"ans":[1,2,3]},
-  {"id":"w3-424","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些為施工架倒塌可能之原因？","opts":["① 施工架未設繫牆桿與構造物連接","② 施工架未設安全上下設備","③ 以斜撐材作適當之支撐","④ 施工架上之載重超過其荷重限制"],"ans":[1,4]},
-  {"id":"w3-426","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）依危險性機械及設備安全檢查規則規定，下列哪些危險性設備設置完成時應向檢查機構申請竣工檢查？","opts":["① 鍋爐","② 第一種壓力容器","③ 高壓氣體特定設備","④ 高壓氣體容器"],"ans":[1,2,3]},
-  {"id":"w3-431","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）風險是由危害事件之下列哪些組合，以判定風險等級？","opts":["① 嚴重度","② 辨識度","③ 可能性","④ 控制性"],"ans":[1,3]},
-  {"id":"w3-433","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些是生物性危害考量的議題？","opts":["① 感染","② 過敏","③ 中毒","④ 缺氧"],"ans":[1,2,3]},
-  {"id":"w3-434","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）缺氧及高濃度有害物工作場所，勞工可使用哪些呼吸防護具？","opts":["① 空氣呼吸器","② 防塵口罩","③ 防毒口罩","④ 輸氣管面罩"],"ans":[1,4]},
-  {"id":"w3-444","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）身體質量指數(BMI)之計算公式中包含下列哪些？","opts":["① 身高","② 腰圍","③ 臀圍","④ 體重"],"ans":[1,4]},
-  {"id":"w3-450","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）使用可燃性氣體測定器能測出下列哪些？","opts":["① 可燃性氣體實際濃度","② 可燃性氣體種類","③ 有無可燃性氣體存在","④ 可燃性氣體之%LEL"],"ans":[3,4]},
-  {"id":"w3-455","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些措施可以提昇通風換氣效能？","opts":["① 吹吸式氣罩改為外裝式氣罩","② 包圍式氣罩改裝為捕捉式氣罩","③ 縮短抽氣口與有害物發生源之距離","④ 氣罩加裝凸緣(flange)"],"ans":[3,4]},
-  {"id":"w3-456","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）下列哪些參數數值增加時，可以減少局部排氣裝置之壓力損失？","opts":["① 氣罩壓力損失係數","② 氣罩進入係數","③ 肘管曲率半徑","④ 合流管合流角度"],"ans":[2,3]},
-  {"id":"w3-457","group":"acad","item":"03","cat":"工作項目 03 專業課程","type":"mcq","multi":true,"q":"（複選）依職業安全衛生設施規則規定，雇主對於作業場所之易燃性液體蒸氣或可燃性氣體之濃度，達爆炸下限值之30%以上時，應即刻辦理下列哪些措施？","opts":["① 使勞工佩戴合適個人防護具，即可在原場所繼續操作機具","② 使勞工退避至安全場所，並加強作業場所之通風","③ 停止使用煙火及其他有導致點火源之虞之機具","④ 啟動廠區高壓自動灑水滅火系統，對空間進行大範圍降溫"],"ans":[2,3]},
+  // 工作項目 03 專業課程
+  { id:"w3-1", group:"acad", item:"03", cat:"工作項目 03 專業課程", type:"mcq", multi:false, q:"依職業安全衛生設施規則規定，低壓係指多少伏特以下之電壓？", opts:["① 220","② 380","③ 110","④ 600"], ans:[4] },
+  { id:"w3-2", group:"acad", item:"03", cat:"工作項目 03 專業課程", type:"mcq", multi:false, q:"將要與不要的物品加以區分，是指5S中之下列何者？", opts:["① 整理","② 整頓","③ 清掃","④ 清潔"], ans:[1] },
+  { id:"w3-m1", group:"acad", item:"03", cat:"工作項目 03 專業課程", type:"mcq", multi:true, q:"（複選）電氣火災可以使用下列哪些滅火劑滅火？", opts:["① 化學性泡沫","② 二氧化碳","③ ABC 乾粉","④ 水"], ans:[2,3] },
 
   // 共同科目 90006~90009
   { id:"c6-1", group:"common", item:"90006", cat:"90006 職業安全衛生", type:"mcq", multi:false, q:"依勞動基準法規定，延長工作時間連同正常工作時間，每日不得超過多少小時？", opts:["① 10小時","② 11小時","③ 12小時","④ 15小時"], ans:[3] },
@@ -429,12 +358,17 @@ function renderHome(main) {
 function renderAcadDashboard(main) {
   const bank = getBank();
   const acadAll = bank.filter(q => q.group === "acad");
-  const done = acadAll.filter(q => st.records[q.id]).length;
-  const ok = acadAll.filter(q => st.records[q.id]?.correct).length;
-  const wrong = acadAll.filter(q => st.records[q.id] && !st.records[q.id].correct);
-  const fav = acadAll.filter(q => st.favs[q.id]);
+  const commonAll = bank.filter(q => q.group === "common");
+  const allMcq = [...acadAll, ...commonAll];
+  const done = allMcq.filter(q => st.records[q.id]).length;
+  const ok = allMcq.filter(q => st.records[q.id]?.correct).length;
+  const wrong = allMcq.filter(q => st.records[q.id] && !st.records[q.id].correct);
+  const fav = allMcq.filter(q => st.favs[q.id]);
   const acc = done ? Math.round((ok / done) * 100) : 0;
-  const pct = acadAll.length ? Math.round((done / acadAll.length) * 100) : 0;
+  const pct = allMcq.length ? Math.round((done / allMcq.length) * 100) : 0;
+
+  window._wrongList = wrong;
+  window._favList = fav;
 
   const w01 = acadAll.filter(q => q.item === "01");
   const w02 = acadAll.filter(q => q.item === "02");
@@ -456,7 +390,6 @@ function renderAcadDashboard(main) {
   if (rangeCfg.end > maxN || rangeCfg.end < rangeCfg.start) rangeCfg.end = Math.min(50, maxN || 1);
   if (rangeCfg.randCount > maxN && maxN > 0) rangeCfg.randCount = Math.min(50, maxN);
 
-  // 產生每 50 題快捷區間按鈕（手機一點即選）
   const chunkBtns = [];
   for (let s = 1; s <= maxN; s += 50) {
     const e = Math.min(s + 49, maxN);
@@ -479,14 +412,14 @@ function renderAcadDashboard(main) {
       </div>
       <div class="grid grid-cols-3 gap-2.5 text-center">
         <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-          <div class="text-lg sm:text-2xl font-black">${done} <span class="text-xs font-bold text-slate-400">/ ${acadAll.length}</span></div>
+          <div class="text-lg sm:text-2xl font-black">${done} <span class="text-xs font-bold text-slate-400">/ ${allMcq.length}</span></div>
           <div class="text-[11px] font-semibold text-slate-500 mt-0.5">已練習題數</div>
         </div>
-        <button onclick='startQuiz("錯題待複習", ${JSON.stringify(wrong)})' class="rounded-xl p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800">
+        <button onclick="startQuiz('錯題待複習', window._wrongList)" class="rounded-xl p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800">
           <div class="text-lg sm:text-2xl font-black text-rose-600 dark:text-rose-400">${wrong.length}</div>
           <div class="text-[11px] font-semibold text-rose-600 dark:text-rose-300 mt-0.5">錯題待複習</div>
         </button>
-        <button onclick='startQuiz("重點收藏題", ${JSON.stringify(fav)})' class="rounded-xl p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800">
+        <button onclick="startQuiz('重點收藏題', window._favList)" class="rounded-xl p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800">
           <div class="text-lg sm:text-2xl font-black text-amber-600 dark:text-amber-400">${fav.length}</div>
           <div class="text-[11px] font-semibold text-amber-600 dark:text-amber-300 mt-0.5">重點收藏題</div>
         </button>
@@ -503,7 +436,6 @@ function renderAcadDashboard(main) {
         <span class="text-xs font-bold text-[#0F766E] dark:text-teal-400">可選 ${maxN} 題</span>
       </div>
 
-      <!-- 1. 科目與題型篩選 -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">選擇科目範圍</label>
@@ -512,6 +444,7 @@ function renderAcadDashboard(main) {
             <option value="01" ${rangeCfg.scope==='01'?'selected':''}>工作項目 01：職安相關法規 (${w01.length} 題)</option>
             <option value="02" ${rangeCfg.scope==='02'?'selected':''}>工作項目 02：計畫及管理 (${w02.length} 題)</option>
             <option value="03" ${rangeCfg.scope==='03'?'selected':''}>工作項目 03：專業課程 (${w03.length} 題)</option>
+            <option value="common_all" ${rangeCfg.scope==='common_all'?'selected':''}>全部共同科目 (90006~90009，共 ${commonAll.length} 題)</option>
             ${commonSpecs.map(([c,n]) => {
               const cnt = bank.filter(q => q.item === c).length;
               return `<option value="${c}" ${rangeCfg.scope===c?'selected':''}>共同科目 ${c}：${n} (${cnt} 題)</option>`;
@@ -528,7 +461,6 @@ function renderAcadDashboard(main) {
         </div>
       </div>
 
-      <!-- 2. 模式切換：依題號區間 vs 隨機抽題 -->
       <div class="space-y-2.5 mb-4">
         <div onclick="rangeCfg.mode='range';render();" class="p-3.5 rounded-xl border-2 cursor-pointer transition ${rangeCfg.mode==='range' ? 'border-[#0F766E] bg-teal-50/50 dark:bg-teal-950/30' : 'border-slate-200 dark:border-slate-700'}">
           <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
@@ -625,26 +557,67 @@ function renderAcadDashboard(main) {
 
     <section class="card p-5">
       <div class="flex items-center justify-between gap-2 mb-3">
-        <h3 class="font-extrabold text-sm sm:text-base">共同科目練習（90006–90009）</h3>
-        <span class="text-[11px] text-slate-400">支援外部 JSON 自動載入</span>
+        <div>
+          <h3 class="font-extrabold text-sm sm:text-base">共同科目練習（90006–90009）</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">點擊任一科目可選擇分段區間或隨機抽題</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300 text-xs font-extrabold">共 ${commonAll.length} 題</span>
       </div>
-      <div class="grid grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-2 gap-2.5 mb-3">
         ${commonSpecs.map(([code, name]) => {
           const items = bank.filter(q => q.item === code);
           return `
-            <button onclick='startQuiz(${JSON.stringify(code + " " + name)}, ${JSON.stringify(items)})' class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
+            <button onclick="openCommonModal('${code}', '${name}')" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
               <div class="text-[11px] font-extrabold text-[#0F766E] dark:text-teal-400">${code}</div>
-              <div class="font-bold text-sm mt-0.5">${name}</div>
+              <div class="font-bold text-sm mt-0.5">${name} →</div>
               <div class="text-[11px] text-slate-400 mt-1">已收錄 ${items.length} / 100 題</div>
             </button>
           `;
         }).join("")}
       </div>
+      <button onclick="openCommonModal('common_all', '全部共同科目 (90006–90009)')" class="w-full p-3.5 rounded-xl bg-[#0F766E] text-white text-left shadow hover:brightness-105 transition flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold opacity-85">90006→90009 總複習</div>
+          <div class="font-extrabold text-sm">全部共同科目分段 / 隨機練習 →</div>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg bg-black/20 text-xs font-extrabold">共 ${commonAll.length} 題</span>
+      </button>
     </section>
   `;
 }
 
-// ========== 工作項目題型與區間選擇彈窗 ==========
+// ========== 共用分段區間與隨機抽題彈窗渲染器 ==========
+function showRangeModal(targetList, titlePrefix) {
+  window._modalTargetList = targetList;
+  window._modalTitlePrefix = titlePrefix;
+  const n = targetList.length;
+  const chunks = [];
+  for (let s = 1; s <= n; s += 50) {
+    const e = Math.min(s + 49, n);
+    chunks.push(`<button onclick="launchModalSlice(${s}, ${e})" class="px-2.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-[#0F766E] dark:text-teal-300 text-xs font-extrabold">第 ${s}–${e} 題</button>`);
+  }
+  document.getElementById("modeModalTitle").textContent = "請選擇本次練習範圍";
+  document.getElementById("modeModalSub").textContent = `${titlePrefix}（共 ${n} 題）• 可選每 50 題分段或隨機抽題`;
+  document.getElementById("modeModalBody").innerHTML = `
+    <div class="grid grid-cols-2 gap-2 mb-3">
+      <button onclick="launchModalRandom(${Math.min(20, n)})" class="p-3 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-800 text-[#EA580C] font-extrabold text-xs">🎲 隨機抽 ${Math.min(20, n)} 題</button>
+      <button onclick="launchModalRandom(${Math.min(50, n)})" class="p-3 rounded-xl bg-[#EA580C] text-white font-extrabold text-xs shadow-sm">🎲 隨機抽 ${Math.min(50, n)} 題</button>
+    </div>
+    <div class="text-xs font-bold text-slate-500 mb-2">依每 50 題分段順序練習：</div>
+    <div class="grid grid-cols-3 gap-2 max-h-52 overflow-y-auto pr-1">${chunks.join("")}</div>
+    <button onclick="launchModalSlice(1, ${n}, true)" class="w-full mt-3 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-extrabold">從頭做到尾（全部 ${n} 題）</button>
+  `;
+  openModal("modeModal");
+}
+
+function openCommonModal(code, name) {
+  const bank = getBank();
+  const pool = code === "common_all" ? bank.filter(q => q.group === "common") : bank.filter(q => q.item === code);
+  if (!pool.length) { showToast("此科目目前尚無題目"); return; }
+  const label = code === "common_all" ? name : `${code} ${name}`;
+  showRangeModal(pool, label);
+}
+
 function openModeModal(itemCode, presetType = null) {
   const bank = getBank().filter(q => q.group === "acad");
   const pool = itemCode === "all" ? bank : bank.filter(q => q.item === itemCode);
@@ -652,50 +625,18 @@ function openModeModal(itemCode, presetType = null) {
   const multis = pool.filter(q => q.multi);
   const label = itemCode === "all" ? "01→02→03 全部工作項目" : `工作項目 ${itemCode}`;
 
-  const renderLimitControls = (targetList, titlePrefix) => {
-    window._modalTargetList = targetList;
-    window._modalTitlePrefix = titlePrefix;
-    const n = targetList.length;
-    const chunks = [];
-    for (let s = 1; s <= n; s += 50) {
-      const e = Math.min(s + 49, n);
-      chunks.push(`<button onclick="launchModalSlice(${s}, ${e})" class="px-2.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-[#0F766E] dark:text-teal-300 text-xs font-extrabold">第 ${s}–${e} 題</button>`);
-    }
-    document.getElementById("modeModalSub").textContent = `${titlePrefix}（共 ${n} 題）• 請選擇本次要練習的區間或隨機抽題`;
-    document.getElementById("modeModalBody").innerHTML = `
-      <div class="grid grid-cols-2 gap-2 mb-3">
-        <button onclick="launchModalRandom(${Math.min(20, n)})" class="p-3 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-800 text-[#EA580C] font-extrabold text-xs">🎲 隨機抽 ${Math.min(20, n)} 題</button>
-        <button onclick="launchModalRandom(${Math.min(50, n)})" class="p-3 rounded-xl bg-[#EA580C] text-white font-extrabold text-xs shadow-sm">🎲 隨機抽 ${Math.min(50, n)} 題</button>
-      </div>
-      <div class="text-xs font-bold text-slate-500 mb-2">依每 50 題分段順序練習：</div>
-      <div class="grid grid-cols-3 gap-2 max-h-52 overflow-y-auto pr-1">${chunks.join("")}</div>
-      <button onclick="launchModalSlice(1, ${n}, true)" class="w-full mt-3 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-extrabold">從頭做到尾（全部 ${n} 題）</button>
-    `;
-  };
-
-  if (presetType === "single") {
-    renderLimitControls(singles, `${label}（單選）`);
-    openModal("modeModal");
-    return;
-  }
-  if (presetType === "multi") {
-    renderLimitControls(multis, `${label}（複選）`);
-    openModal("modeModal");
-    return;
-  }
-  if (presetType === "all") {
-    renderLimitControls([...singles, ...multis], `${label}（先單→後複）`);
-    openModal("modeModal");
-    return;
-  }
+  if (presetType === "single") { showRangeModal(singles, `${label}（單選）`); return; }
+  if (presetType === "multi") { showRangeModal(multis, `${label}（複選）`); return; }
+  if (presetType === "all") { showRangeModal([...singles, ...multis], `${label}（先單→後複）`); return; }
 
   window._pickModalType = (kind) => {
-    if (kind === "single") renderLimitControls(singles, `${label}（單選）`);
-    else if (kind === "multi") renderLimitControls(multis, `${label}（複選）`);
-    else if (kind === "sm") renderLimitControls([...singles, ...multis], `${label}（先單→後複）`);
-    else renderLimitControls([...multis, ...singles], `${label}（先複→後單）`);
+    if (kind === "single") showRangeModal(singles, `${label}（單選）`);
+    else if (kind === "multi") showRangeModal(multis, `${label}（複選）`);
+    else if (kind === "sm") showRangeModal([...singles, ...multis], `${label}（先單→後複）`);
+    else showRangeModal([...multis, ...singles], `${label}（先複→後單）`);
   };
 
+  document.getElementById("modeModalTitle").textContent = "請選擇本次練習題型";
   document.getElementById("modeModalSub").textContent = `順序練習：${label} • 收錄單選 ${singles.length} 題 / 複選 ${multis.length} 題`;
   document.getElementById("modeModalBody").innerHTML = `
     <button onclick="_pickModalType('single')" class="w-full p-3.5 rounded-2xl border-2 border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 flex items-center justify-between text-left">
@@ -750,9 +691,9 @@ function launchModalRandom(cnt) {
 
 // ========== 自訂練習範圍狀態與執行邏輯 ==========
 const rangeCfg = {
-  scope: "01",     // all | 01 | 02 | 03 | 90006~90009
-  qtype: "all",    // all | single | multi
-  mode: "range",   // range | random
+  scope: "01",
+  qtype: "all",
+  mode: "range",
   start: 1,
   end: 50,
   randCount: 50
@@ -762,6 +703,7 @@ function getRangePool() {
   const bank = getBank();
   let list = [];
   if (rangeCfg.scope === "all") list = bank.filter(q => q.group === "acad");
+  else if (rangeCfg.scope === "common_all") list = bank.filter(q => q.group === "common");
   else list = bank.filter(q => q.item === rangeCfg.scope);
   if (rangeCfg.qtype === "single") list = list.filter(q => !q.multi);
   else if (rangeCfg.qtype === "multi") list = list.filter(q => q.multi);
@@ -778,7 +720,11 @@ function setRangeChunk(s, e) {
 function startCustomRangeQuiz() {
   const pool = getRangePool();
   if (!pool.length) { showToast("此條件目前沒有題目"); return; }
-  const scopeName = rangeCfg.scope === "all" ? "專業科目(01~03)" : (rangeCfg.scope.length === 2 ? `工作項目 ${rangeCfg.scope}` : `共同科目 ${rangeCfg.scope}`);
+  const scopeName = rangeCfg.scope === "all"
+    ? "專業科目(01~03)"
+    : (rangeCfg.scope === "common_all"
+      ? "全部共同科目(90006~90009)"
+      : (rangeCfg.scope.length === 2 ? `工作項目 ${rangeCfg.scope}` : `共同科目 ${rangeCfg.scope}`));
   if (rangeCfg.mode === "range") {
     const s = Math.max(1, Math.min(pool.length, Number(rangeCfg.start) || 1));
     const e = Math.max(s, Math.min(pool.length, Number(rangeCfg.end) || pool.length));
@@ -1078,7 +1024,8 @@ async function loadExternalBanks() {
     "w01.json", "w01_1.json", "w01_2.json", "w01_3.json",
     "w02.json",
     "w03.json", "w03_1.json", "w03_2.json", "w03_3.json",
-    "common.json", "calc.json"
+    "common.json", "c90006.json", "c90007.json", "c90008.json", "c90009.json",
+    "calc.json"
   ];
   const loaded = [];
   for (const f of files) {
@@ -1091,7 +1038,6 @@ async function loadExternalBanks() {
     } catch {}
   }
   if (loaded.length > 0) {
-    // 記錄哪些分類已有外部題庫，直接取代該分類的內建範例題避免重複
     const replacedItems = new Set(loaded.map(q => `${q.group}:${q.item}`));
     const map = new Map();
     DEFAULT_BANK.forEach(q => {
