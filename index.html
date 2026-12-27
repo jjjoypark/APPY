@@ -280,6 +280,14 @@ function isExactMatch(picked, ans) {
   const b = [...(ans || [])].sort((x, y) => x - y).join(",");
   return a === b && a.length > 0;
 }
+function formatCalcAnswer(q) {
+  const num = Number(q.answer);
+  if (!Number.isFinite(num)) return String(q.answer);
+  if (/小數點.*(兩位|二位)/.test(q.q || "")) {
+    return num.toFixed(2);
+  }
+  return String(q.answer);
+}
 function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
 function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
@@ -574,7 +582,7 @@ function renderQuiz(main) {
       ${session.locked ? `
         <div class="mt-4 p-4 rounded-xl border text-sm leading-relaxed ${session.lastOk ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-900 dark:text-emerald-100' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 text-rose-900 dark:text-rose-100'}">
           ${q.type === "calc" ? `
-            <div class="font-extrabold text-base mb-1">${session.lastOk ? '✓ 作答正確！' : '✗ 作答錯誤'}｜正確答案：${q.answer}${q.unit||''}</div>
+            <div class="font-extrabold text-base mb-1">${session.lastOk ? '✓ 作答正確！' : '✗ 作答錯誤'}｜正確答案：${formatCalcAnswer(q)}${q.unit||''}</div>
             ${q.formula ? `<div class="font-mono text-xs bg-white/70 dark:bg-slate-900/50 px-2.5 py-1.5 rounded-lg my-1.5">公式：${q.formula}</div>` : ""}
             ${q.calcKey ? `<div class="font-mono text-xs bg-amber-100/90 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 px-2.5 py-1.5 rounded-lg my-1.5"><strong>🧮 計算機按法：</strong>${q.calcKey}</div>` : ""}
             <div><strong>解析：</strong>${q.explanation}</div>
