@@ -826,21 +826,28 @@ async function loadExternalBanks() {
     "calc.json"
   ];
   const loaded = [];
+  const errors = [];
   for (const f of files) {
     try {
       const res = await fetch(f, { cache: "no-store" });
       if (res.ok) {
         const arr = await res.json();
         if (Array.isArray(arr)) loaded.push(...arr);
+      } else {
+        errors.push(`${f} (${res.status})`);
       }
-    } catch {}
+    } catch (e) {
+      errors.push(`${f} (格式錯誤)`);
+    }
   }
   if (loaded.length > 0) {
     const map = new Map();
     loaded.forEach(q => map.set(q.id, q));
     externalBank = Array.from(map.values());
     render();
-    showToast(`已載入完整題庫（共 ${externalBank.length} 題）`);
+    showToast(`已載入 ${externalBank.length} 題` + (errors.length ? `，異常：${errors.join(', ')}` : ''));
+  } else if (errors.length) {
+    showToast(`讀取失敗：${errors.join(', ')}`);
   }
 }
 
