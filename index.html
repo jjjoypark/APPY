@@ -631,7 +631,7 @@ function jumpTo(i) { session.idx = i; session.picked = []; session.lastInput = "
 function prevQ() { if (session.idx > 0) jumpTo(session.idx - 1); }
 function nextQ() {
   if (session.idx + 1 < session.items.length) jumpTo(session.idx + 1);
-  else { showToast("已完成本單元全部題目！"); goAcad(); }
+  else { showToast("已達本單元最後一題！（可點左上角返回）"); }
 }
 function toggleFav(id) {
   if (st.favs[id]) delete st.favs[id]; else st.favs[id] = true;
