@@ -576,6 +576,7 @@ function renderQuiz(main) {
           ${q.type === "calc" ? `
             <div class="font-extrabold text-base mb-1">${session.lastOk ? '✓ 作答正確！' : '✗ 作答錯誤'}｜正確答案：${q.answer}${q.unit||''}</div>
             ${q.formula ? `<div class="font-mono text-xs bg-white/70 dark:bg-slate-900/50 px-2.5 py-1.5 rounded-lg my-1.5">公式：${q.formula}</div>` : ""}
+            ${q.calcKey ? `<div class="font-mono text-xs bg-amber-100/90 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 px-2.5 py-1.5 rounded-lg my-1.5"><strong>🧮 計算機按法：</strong>${q.calcKey}</div>` : ""}
             <div><strong>解析：</strong>${q.explanation}</div>
           ` : `
             <div class="font-extrabold text-base">${session.lastOk ? '✓ 答對了！' : `✗ 答錯了！正確答案是 ${q.ans.map(n=>'①②③④'[n-1]).join('')}`}</div>
