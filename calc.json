@@ -177,14 +177,14 @@
     "item": "噪音",
     "cat": "噪音",
     "type": "calc",
-    "q": "<div>請計算勞工之噪音暴露劑量 D，並評估是否符合規定：</div><div>08:00~10:00　穩定性噪音 85 分貝</div><div>10:00~12:00　變動性噪音 D=25%</div><div>13:00~15:00　穩定性噪音 92 分貝</div><div>15:00~17:00　變動性噪音 D=35%</div>",
+    "q": "<div>請計算其噪音暴露劑量。</div><div style='margin-top:6px'>08：00～10：00 穩定性噪音 85 分貝</div><div>10：00～12：00 變動性噪音 D=25%</div><div>13：00～15：00 穩定性噪音 92 分貝</div><div>15：00～17：00 變動性噪音 D=35%</div><div style='margin-top:6px'>試評估該勞工之噪音暴露是否符合職業安全衛生設施規則規定(需列出算式)</div>",
     "answer": 1.058,
     "decimals": 3,
     "tolerance": 0.01,
     "unit": "",
     "formula": "D = t1/T1 + D2 + t3/T3 + D4",
     "calcKey": "2 ÷ 16 + 0.25 + 2 ÷ 6 + 0.35 [=] 1.058",
-    "explanation": "<div>1. T1 (85 dBA) = 8 ÷ 2^((85-90)/5) = 16 HR</div><div>2. T2 = 25%</div><div>3. T3 (92 dBA) ≈ 6 HR</div><div>4. T4 = 35%</div><div>5. D = 2/16 + 0.25 + 2/6 + 0.35 ≈ <strong>1.058</strong> 大於 1，不符合規定。</div>"
+    "explanation": "<div><strong>答：</strong></div><div style='margin-top:4px'>（一）T = 8 ÷ 2<sup>((L-90)/5)</sup>　T：容許暴露時間(HR)　L：噪音量(dBA)</div><div>1. T<sub>1</sub> = 8 ÷ 2<sup>((85-90)/5)</sup> = 16(HR)</div><div>2. T<sub>2</sub> = 25%</div><div>3. T<sub>3</sub> = 8 ÷ 2<sup>((92-90)/5)</sup> = 6(HR)</div><div>4. T<sub>4</sub> = 35%</div><div style='margin-top:8px'>（二）D = t<sub>1</sub>/T<sub>1</sub> + t<sub>2</sub>/T<sub>2</sub> + … + t<sub>n</sub>/T<sub>n</sub></div><div>D = 2/16 + 25% + 2/6 + 35% = <strong>1.058 &gt; 1，不符合規定</strong></div>"
   },
   {
     "id": "calc-89",
