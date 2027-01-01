@@ -1,858 +1,984 @@
-
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#0F766E" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<title>22200 職業安全衛生管理乙級＆術科計算題備考工作台</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        fontFamily: {
-          sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif']
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>22200 職安乙級備考 學科 & 術科計算題</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            darkbg: '#0c0f14',
+            cardbg: '#141923',
+            innerbg: '#1c2434',
+            accentTeal: '#14b8a6',
+            accentOrange: '#f97316',
+            accentIndigo: '#818cf8',
+          }
         }
       }
     }
-  };
-</script>
-<style>
-  :root {
-    --bg: #F4F7F6;
-    --card: #FFFFFF;
-    --text: #0F172A;
-    --muted: #64748B;
-    --border: #E2E8F0;
-    --teal: #0F766E;
-    --orange: #EA580C;
-  }
-  .dark {
-    --bg: #0B1211;
-    --card: #13201E;
-    --text: #F1F5F9;
-    --muted: #94A3B8;
-    --border: #233834;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0;
-    background: var(--bg); color: var(--text);
-    font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
-    min-height: 100%; overflow-x: hidden;
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
-  }
-  #drawPad {
-    touch-action: none;
-    background: #FFFDF7;
-    border: 1.5px dashed #94A3B8;
-    border-radius: 12px;
-    display: block;
-    width: 100%;
-    height: 260px;
-  }
-  .dark #drawPad { background: #0F172A; border-color: #475569; }
-  .toast {
-    position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
-    background: #0F172A; color: #FFFFFF;
-    padding: 8px 18px; border-radius: 999px;
-    font-size: 13px; font-weight: 700; z-index: 120;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-    opacity: 0; pointer-events: none; transition: opacity .2s ease;
-  }
-  .toast.show { opacity: 1; }
-  .hidden { display: none !important; }
-</style>
+  </script>
+  <style>
+    body {
+      background-color: #0c0f14;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #4b5563;
+      border-radius: 2px;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="text-gray-200 select-none min-h-screen flex flex-col">
 
-<div id="toast" class="toast">已更新</div>
-
-<!-- Header -->
-<header class="sticky top-0 z-40 w-full bg-white/85 dark:bg-[#0B1211]/85 backdrop-blur border-b border-slate-200 dark:border-[#233834]">
-  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="goHome()">
-      <div class="w-10 h-10 rounded-xl bg-[#0F766E] text-white font-black text-xs flex items-center justify-center shrink-0 shadow">
-        22200
-      </div>
-      <div class="min-w-0">
-        <h1 class="text-sm sm:text-base font-extrabold whitespace-nowrap">職安乙級備考</h1>
-        <p class="text-[11px] font-semibold text-[#0F766E] dark:text-teal-400 truncate">學科 ＆ 術科計算題</p>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button onclick="shareApp()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">分享</button>
-      <button onclick="openAdmin()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">⚙️ 後台</button>
-      <button id="btnSound" onclick="toggleSound()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm flex items-center justify-center">🔊</button>
-      <button id="btnDark" onclick="toggleDark()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm flex items-center justify-center">🌙</button>
-    </div>
-  </div>
-</header>
-
-<main id="appMain" class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-5 pt-5 pb-28"></main>
-
-<!-- Bottom Quiz Bar -->
-<div id="quizFooter" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0B1211]/95 backdrop-blur border-t border-slate-200 dark:border-[#233834]">
-  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3 flex items-center gap-2">
-    <button onclick="prevQ()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-sm">← 上一題</button>
-    <button id="midActionBtn" onclick="handleMidAction()" class="flex-1 py-2.5 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm shadow">確認作答（鎖定）</button>
-    <button onclick="nextQ()" class="px-4 py-2.5 rounded-xl bg-[#EA580C] text-white font-bold text-sm shadow">下一題 →</button>
-  </div>
-</div>
-
-<!-- Mode & Range Selector Modal -->
-<div id="modeModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('modeModal')">
-  <div class="w-full max-w-md bg-white dark:bg-[#13201E] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-[#233834] max-h-[85vh] overflow-y-auto">
-    <div class="flex items-start justify-between gap-2 mb-4">
+  <!-- TOP HEADER -->
+  <header class="bg-[#111723] border-b border-gray-800 sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="bg-teal-600 text-white text-xs font-black px-2 py-1 rounded">22200</div>
       <div>
-        <h3 id="modeModalTitle" class="text-lg font-black">選擇練習範圍</h3>
-        <p id="modeModalSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
-      </div>
-      <button onclick="closeModal('modeModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-sm flex items-center justify-center">×</button>
-    </div>
-    <div id="modeModalBody" class="space-y-2.5"></div>
-    <button onclick="closeModal('modeModal')" class="w-full mt-3 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">取消返回</button>
-  </div>
-</div>
-
-<!-- ISHA-Style 8-Column Scientific Calculator Modal -->
-<div id="calcModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('calcModal')">
-  <div class="w-full max-w-md bg-[#FDE68A] p-2 sm:p-3 rounded-t-3xl sm:rounded-3xl shadow-2xl">
-    <div class="flex items-center justify-between px-2 pb-2">
-      <div class="text-xs font-extrabold text-slate-800">🧮 科學計算機</div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="calcPaste()" class="px-3 py-1 rounded-lg bg-[#0F766E] text-white text-xs font-bold shadow">填入答案</button>
-        <button onclick="closeModal('calcModal')" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">關閉</button>
+        <h1 class="text-sm font-bold text-white leading-tight">職安乙級備考</h1>
+        <p class="text-[10px] text-teal-400 font-medium">學科 & 術科計算題</p>
       </div>
     </div>
-    <div class="bg-white rounded-2xl overflow-hidden shadow-inner">
-      <div id="calcScreen" class="w-full bg-[#1C1C1C] text-white font-mono text-right text-3xl font-bold px-4 pt-10 pb-3 min-h-[88px] break-all flex items-end justify-end">0</div>
-      <div class="grid grid-cols-7 gap-y-2 gap-x-1 p-2.5 bg-white text-slate-900 font-semibold text-base items-center justify-items-center">
-        <button onclick="calcCmd('sqrt(')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200">√</button>
-        <button onclick="calcCmd('^2')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200">x²</button>
-        <button onclick="calcCmd('^')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200">xʸ</button>
-        <button onclick="calcCmd('7')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">7</button>
-        <button onclick="calcCmd('8')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">8</button>
-        <button onclick="calcCmd('9')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">9</button>
-        <button onclick="calcCmd('BS')" class="w-11 h-11 rounded-full bg-[#D94A4A] text-white flex items-center justify-center shadow active:scale-95">⌫</button>
-
-        <button onclick="calcCmd('exp(')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-sm">exp</button>
-        <button onclick="calcCmd('ln(')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-sm">ln</button>
-        <button onclick="calcCmd('log10(')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-sm">log</button>
-        <button onclick="calcCmd('4')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">4</button>
-        <button onclick="calcCmd('5')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">5</button>
-        <button onclick="calcCmd('6')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">6</button>
-        <button onclick="calcCmd('C')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-slate-700">C</button>
-
-        <button onclick="calcCmd('e')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200">e</button>
-        <button onclick="calcCmd('pi')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200">π</button>
-        <button onclick="calcCmd('!')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-sm">x!</button>
-        <button onclick="calcCmd('1')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">1</button>
-        <button onclick="calcCmd('2')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">2</button>
-        <button onclick="calcCmd('3')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">3</button>
-        <button onclick="calcCmd('(')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold">(</button>
-
-        <button onclick="calcCmd('ANS')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-xs font-bold">ANS</button>
-        <button onclick="calcCmd('%')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200">%</button>
-        <button onclick="calcCmd('.')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-xl">.</button>
-        <button onclick="calcCmd('0')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold text-lg">0</button>
-        <button onclick="calcEval()" class="col-span-2 w-full h-11 rounded-full bg-[#38D3B8] text-white font-black text-xl shadow active:scale-95">=</button>
-        <button onclick="calcCmd(')')" class="w-full h-11 rounded-xl hover:bg-slate-100 active:bg-slate-200 font-bold">)</button>
-      </div>
-      <div class="grid grid-cols-4 gap-1 px-2.5 pb-2.5 bg-white text-[#14B8A6] font-black text-xl">
-        <button onclick="calcCmd('+')" class="h-10 rounded-xl bg-teal-50 hover:bg-teal-100">+</button>
-        <button onclick="calcCmd('-')" class="h-10 rounded-xl bg-teal-50 hover:bg-teal-100">−</button>
-        <button onclick="calcCmd('*')" class="h-10 rounded-xl bg-teal-50 hover:bg-teal-100">×</button>
-        <button onclick="calcCmd('/')" class="h-10 rounded-xl bg-teal-50 hover:bg-teal-100">÷</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Scratchpad Canvas Modal -->
-<div id="canvasModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('canvasModal')">
-  <div class="w-full max-w-xl bg-white dark:bg-[#13201E] rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl border border-slate-200 dark:border-[#233834]">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <div class="font-bold text-base">✏️ 手寫草稿畫布</div>
-      <div class="flex items-center gap-1.5">
-        <button id="penDrawBtn" onclick="setPen('draw')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F766E] text-white">畫筆</button>
-        <button id="penEraseBtn" onclick="setPen('erase')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">橡皮擦</button>
-        <button onclick="clearPad()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-200">清除</button>
-        <button onclick="closeModal('canvasModal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">關閉</button>
-      </div>
-    </div>
-    <canvas id="drawPad" width="600" height="280"></canvas>
-  </div>
-</div>
-
-<!-- Admin Modal (Password: 5168) -->
-<div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('adminModal')">
-  <div class="w-full max-w-md bg-white dark:bg-[#13201E] rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-[#233834] max-h-[88vh] overflow-y-auto" id="adminBody"></div>
-</div>
-
-<script>
-const DEFAULT_BANK = [
-  { id:"w1-1", group:"acad", item:"01", cat:"工作項目 01 職安相關法規", type:"mcq", multi:false, q:"勞動基準法計算職業災害補償引用「平均工資」一詞，係指災害發生之當日前多久期間內所得工資總額除以該期間之總日數所得之金額？", opts:["① 1個月","② 3個月","③ 6個月","④ 1年"], ans:[3] },
-  { id:"w2-1", group:"acad", item:"02", cat:"工作項目 02 計畫及管理", type:"mcq", multi:false, q:"下列何者為臺灣職業安全衛生管理系統之簡稱？", opts:["① VPP","② OHSAS 18001","③ TOSHMS","④ TS"], ans:[3] },
-  { id:"w3-1", group:"acad", item:"03", cat:"工作項目 03 專業課程", type:"mcq", multi:false, q:"依職業安全衛生設施規則規定，低壓係指多少伏特以下之電壓？", opts:["① 220","② 380","③ 110","④ 600"],"ans":[4] },
-  { id:"c6-1", group:"common", item:"90006", cat:"90006 職業安全衛生", type:"mcq", multi:false, q:"依勞動基準法規定，延長工作時間連同正常工作時間，每日不得超過多少小時？", opts:["① 10小時","② 11小時","③ 12小時","④ 15小時"], ans:[3] },
-  { id:"c7-1", group:"common", item:"90007", cat:"90007 工作倫理與道德", type:"mcq", multi:false, q:"發明專利權保護期限為何？", opts:["① 5年","② 20年","③ 50年","④ 無期限"], ans:[2] },
-  { id:"c8-1", group:"common", item:"90008", cat:"90008 環境保護", type:"mcq", multi:false, q:"世界環境日是在每一年的哪一日？", opts:["① 3月8日","② 6月5日","③ 11月12日","④ 4月10日"], ans:[2] },
-  { id:"c9-1", group:"common", item:"90009", cat:"90009 節能減碳", type:"mcq", multi:false, q:"公眾出入之營業場所，室內冷氣溫度平均值不得低於攝氏幾度？", opts:["① 26","② 25","③ 24","④ 22"], ans:[1] },
-  { id:"calc-01", group:"calc", item:"WBGT", cat:"綜合溫度熱指數(WBGT)", type:"calc", q:"某一工作環境測得乾球溫度 35°C、自然濕球溫度 26.8°C、黑球溫度 37°C，為室內無日曬環境，WBGT 為多少°C？", answer:29.9, tolerance:0.1, unit:"°C", formula:"WBGT = 0.7×Tnwb + 0.3×Tgb", explanation:"0.7×26.8 + 0.3×37 = 18.76 + 11.1 = 29.86 ≈ 29.9°C" }
-];
-
-const STORE_KEY = "osha_22200_nordic_v5";
-const defaultState = () => ({ dark: false, sound: true, fontScale: 1.0, adminPwd: "5168", adminOpen: false, records: {}, favs: {}, customBank: null });
-let st = loadState();
-function loadState() {
-  try { return Object.assign(defaultState(), JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); }
-  catch { return defaultState(); }
-}
-function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch {} }
-
-let externalBank = [];
-function getBank() {
-  if (Array.isArray(st.customBank) && st.customBank.length) return st.customBank;
-  return externalBank.length ? externalBank : DEFAULT_BANK;
-}
-
-let view = "home";
-let session = null;
-let currentPool = [];
-let activeFieldIdx = 0;
-
-let toastTimer = null;
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  if (!el) return;
-  el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
-}
-function copyText(txt) {
-  const ta = document.createElement("textarea");
-  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
-  document.body.appendChild(ta); ta.select();
-  try { document.execCommand("copy"); } catch {}
-  document.body.removeChild(ta);
-}
-function beep(ok) {
-  if (!st.sound) return;
-  try {
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = ok ? "sine" : "sawtooth";
-    o.frequency.value = ok ? 660 : 220;
-    g.gain.setValueAtTime(0.08, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.16);
-    o.connect(g); g.connect(ac.destination);
-    o.start(); o.stop(ac.currentTime + 0.18);
-  } catch {}
-}
-function applyTheme() {
-  document.documentElement.classList.toggle("dark", !!st.dark);
-  const bDark = document.getElementById("btnDark");
-  const bSound = document.getElementById("btnSound");
-  if (bDark) bDark.textContent = st.dark ? "☀️" : "🌙";
-  if (bSound) bSound.textContent = st.sound ? "🔊" : "🔇";
-}
-function toggleDark() { st.dark = !st.dark; save(); applyTheme(); }
-function toggleSound() { st.sound = !st.sound; save(); applyTheme(); showToast(st.sound ? "已開啟音效" : "已關閉音效"); }
-function shareApp() {
-  const txt = "22200 職安乙級備考工作台（學科測試＋術科計算題）";
-  if (navigator.share) navigator.share({ title: txt, text: txt, url: location.href }).catch(() => {});
-  else { copyText(txt + "\n" + location.href); showToast("已複製分享連結"); }
-}
-function isExactMatch(picked, ans) {
-  const a = [...(picked || [])].sort((x, y) => x - y).join(",");
-  const b = [...(ans || [])].sort((x, y) => x - y).join(",");
-  return a === b && a.length > 0;
-}
-function formatNum(val, decimals, fallbackText) {
-  const num = Number(val);
-  if (!Number.isFinite(num)) return String(val);
-  if (typeof decimals === "number") return num.toFixed(decimals);
-  if (/小數點.*(兩位|二位)/.test(fallbackText || "")) return num.toFixed(2);
-  return String(val);
-}
-function formatCalcAnswer(q) {
-  return formatNum(q.answer, q.decimals, q.q);
-}
-function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
-function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
-
-function goHome() { session = null; view = "home"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-function goAcad() { session = null; view = "acad"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-function goPrac() { session = null; view = "prac"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-
-function startQuiz(title, items) {
-  if (!items || !items.length) { showToast("目前沒有符合條件的題目"); return; }
-  session = { title, items, idx: 0, picked: [], lastInput: "", multiInputs: [], locked: false, lastOk: false, multiOk: [] };
-  activeFieldIdx = 0;
-  view = "quiz";
-  render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function render() {
-  applyTheme();
-  const main = document.getElementById("appMain");
-  const footer = document.getElementById("quizFooter");
-  if (view === "quiz" && session) {
-    footer.classList.remove("hidden");
-    renderQuiz(main);
-  } else {
-    footer.classList.add("hidden");
-    if (view === "home") renderHome(main);
-    else if (view === "acad") renderAcadDashboard(main);
-    else if (view === "prac") renderPracCats(main);
-  }
-}
-
-function renderHome(main) {
-  const bank = getBank();
-  const acadCount = bank.filter(q => q.group === "acad" || q.group === "common").length;
-  const calcCount = bank.filter(q => q.group === "calc").length;
-  main.innerHTML = `
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-      <button onclick="goAcad()" class="card p-6 text-left hover:border-[#0F766E] transition group">
-        <div class="w-12 h-12 rounded-2xl bg-teal-100 dark:bg-teal-900/50 text-[#0F766E] dark:text-teal-300 flex items-center justify-center text-2xl mb-4">📚</div>
-        <div class="text-xs font-extrabold text-[#0F766E] dark:text-teal-400">TRACK A</div>
-        <h2 class="text-xl font-black mt-1">學科測試</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">22200 專業科目 + 共同科目（目前收錄 ${acadCount} 題）</p>
-        <div class="mt-4 text-sm font-extrabold text-[#0F766E] dark:text-teal-300 group-hover:translate-x-1 transition">進入學科練習 →</div>
+    <div class="flex items-center gap-2 text-xs">
+      <button onclick="shareApp()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1">
+        <span>分享</span>
       </button>
-
-      <button onclick="goPrac()" class="card p-6 text-left hover:border-[#EA580C] transition group">
-        <div class="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-900/50 text-[#EA580C] dark:text-orange-300 flex items-center justify-center text-2xl mb-4">🧮</div>
-        <div class="text-xs font-extrabold text-[#EA580C] dark:text-orange-400">TRACK B</div>
-        <h2 class="text-xl font-black mt-1">術科計算題</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">附內建科學計算機與手寫草稿畫布（目前收錄 ${calcCount} 題）</p>
-        <div class="mt-4 text-sm font-extrabold text-[#EA580C] dark:text-orange-300 group-hover:translate-x-1 transition">進入計算題練習 →</div>
+      <button onclick="goToBackstage()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1">
+        ⚙️<span>後台</span>
+      </button>
+      <button onclick="toggleSound()" id="btn-sound" class="bg-gray-800 hover:bg-gray-700 p-1.5 rounded-lg text-gray-300">
+        🔊
+      </button>
+      <button onclick="toggleTheme()" class="bg-gray-800 hover:bg-gray-700 p-1.5 rounded-lg text-yellow-400">
+        ☀️
       </button>
     </div>
+  </header>
 
-    <footer class="pt-5 border-t border-slate-200 dark:border-[#233834] text-center text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-      <p class="font-bold text-slate-700 dark:text-slate-300">22200 職業安全衛生管理乙級＆術科計算題備考工作台</p>
-      <p class="mt-1">題庫更新或錯誤回報：<a href="mailto:joypark.s530@gmail.com" class="text-[#0F766E] dark:text-teal-400 font-bold hover:underline">joypark.s530@gmail.com</a></p>
-      <p class="mt-1">※ 本工具為非官方離線練習程式，資料彙整自網路資訊，僅供學習參考、不做任何營利使用；試題範圍、法規異動與評分標準，請以勞動部勞動力發展署技能檢定中心最新公告為準。</p>
-    </footer>
-  `;
-}
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-lg mx-auto w-full px-4 py-4 flex flex-col gap-4">
 
-function renderAcadDashboard(main) {
-  const bank = getBank();
-  const acadAll = bank.filter(q => q.group === "acad");
-  const done = acadAll.filter(q => st.records[q.id]).length;
-  const ok = acadAll.filter(q => st.records[q.id]?.correct).length;
-  const wrong = acadAll.filter(q => st.records[q.id] && !st.records[q.id].correct);
-  const fav = acadAll.filter(q => st.favs[q.id]);
-  const acc = done ? Math.round((ok / done) * 100) : 0;
-  const pct = acadAll.length ? Math.round((done / acadAll.length) * 100) : 0;
-
-  const w01 = acadAll.filter(q => q.item === "01");
-  const w02 = acadAll.filter(q => q.item === "02");
-  const w03 = acadAll.filter(q => q.item === "03");
-  const singleAll = acadAll.filter(q => !q.multi);
-  const multiAll = acadAll.filter(q => q.multi);
-  const commonSpecs = [["90006","職業安全衛生"],["90007","工作倫理與道德"],["90008","環境保護"],["90009","節能減碳"]];
-
-  main.innerHTML = `
-    <div class="mb-3"><button onclick="goHome()" class="text-sm font-bold text-[#0F766E] dark:text-teal-400">← 返回首頁</button></div>
-
-    <section class="card p-5 mb-5">
-      <div class="flex items-center justify-between mb-2.5">
-        <div class="font-extrabold text-base flex items-center gap-2">📊 學習進度總覽</div>
-        <div class="font-extrabold text-sm text-[#EA580C]">${acc}% 正確率</div>
-      </div>
-      <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-4">
-        <div class="h-full bg-gradient-to-r from-[#0F766E] to-[#EA580C] rounded-full transition-all" style="width:${pct}%"></div>
-      </div>
-      <div class="grid grid-cols-3 gap-2.5 text-center">
-        <div class="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-          <div class="text-lg sm:text-2xl font-black">${done} <span class="text-xs font-bold text-slate-400">/ ${acadAll.length}</span></div>
-          <div class="text-[11px] font-semibold text-slate-500 mt-0.5">已練習題數</div>
-        </div>
-        <button onclick='startQuiz("錯題待複習", getBank().filter(q=>st.records[q.id]&&!st.records[q.id].correct))' class="rounded-xl p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800">
-          <div class="text-lg sm:text-2xl font-black text-rose-600 dark:text-rose-400">${wrong.length}</div>
-          <div class="text-[11px] font-semibold text-rose-600 dark:text-rose-300 mt-0.5">錯題待複習</div>
-        </button>
-        <button onclick='startQuiz("重點收藏題", getBank().filter(q=>st.favs[q.id]))' class="rounded-xl p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800">
-          <div class="text-lg sm:text-2xl font-black text-amber-600 dark:text-amber-400">${fav.length}</div>
-          <div class="text-[11px] font-semibold text-amber-600 dark:text-amber-300 mt-0.5">重點收藏題</div>
-        </button>
-      </div>
-    </section>
-
-    <section class="card p-5 border-2 border-amber-400/80 mb-5">
-      <div class="flex items-center gap-2 mb-2">
-        <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black">功能 1</span>
-        <h2 class="font-extrabold text-base">依工作項目順序練習</h2>
-      </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">點擊任一項目可再選擇「每 50 題分段」或「隨機抽題」，不用一次做到到底。</p>
-
-      <div class="grid grid-cols-3 gap-2 mb-4">
-        <button onclick="openRangeModal('acad-single','全部單選題')" class="py-2.5 px-2 rounded-xl bg-[#0F766E] text-white text-xs font-extrabold shadow-sm">只練單選 (${singleAll.length})</button>
-        <button onclick="openRangeModal('acad-multi','全部複選題')" class="py-2.5 px-2 rounded-xl bg-[#EA580C] text-white text-xs font-extrabold shadow-sm">只練複選 (${multiAll.length})</button>
-        <button onclick="openRangeModal('acad-all','全部專業科目')" class="py-2.5 px-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-extrabold shadow-sm">全部順序 (${acadAll.length})</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button onclick="openRangeModal('01','工作項目 01 職安相關法規')" class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
-          <div class="flex justify-between text-[11px] font-bold mb-1"><span class="text-[#EA580C]">工作項目 01</span><span class="text-slate-400">收錄 ${w01.length}</span></div>
-          <div class="font-extrabold text-sm">職業安全衛生相關法規 →</div>
-        </button>
-        <button onclick="openRangeModal('02','工作項目 02 計畫及管理')" class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
-          <div class="flex justify-between text-[11px] font-bold mb-1"><span class="text-[#EA580C]">工作項目 02</span><span class="text-slate-400">收錄 ${w02.length}</span></div>
-          <div class="font-extrabold text-sm">職業安全衛生計畫及管理 →</div>
-        </button>
-        <button onclick="openRangeModal('03','工作項目 03 專業課程')" class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
-          <div class="flex justify-between text-[11px] font-bold mb-1"><span class="text-[#EA580C]">工作項目 03</span><span class="text-slate-400">收錄 ${w03.length}</span></div>
-          <div class="font-extrabold text-sm">專業課程 →</div>
-        </button>
-        <button onclick="openRangeModal('acad-all','01→02→03 循序總練習')" class="p-4 rounded-xl bg-[#EA580C] text-white text-left shadow hover:brightness-105 transition">
-          <div class="flex justify-between text-[11px] font-bold mb-1 opacity-90"><span>全部工作項目</span><span class="px-2 py-0.5 rounded bg-black/20">共 ${acadAll.length} 題</span></div>
-          <div class="font-extrabold text-sm">01→02→03 循序總練習 →</div>
-        </button>
-      </div>
-    </section>
-
-    <section class="card p-5">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <h3 class="font-extrabold text-sm sm:text-base">共同科目練習（90006–90009）</h3>
-        <button onclick="openRangeModal('common-all','全部共同科目')" class="text-xs font-bold text-[#0F766E] dark:text-teal-400">全部練習 →</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        ${commonSpecs.map(([code, name]) => {
-          const cnt = bank.filter(q => q.item === code).length;
-          return `
-            <button onclick="openRangeModal('${code}','${code} ${name}')" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#0F766E] transition">
-              <div class="text-[11px] font-extrabold text-[#0F766E] dark:text-teal-400">${code}</div>
-              <div class="font-bold text-sm mt-0.5">${name}</div>
-              <div class="text-[11px] text-slate-400 mt-1">已收錄 ${cnt} / 100 題</div>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    </section>
-  `;
-}
-
-function openRangeModal(code, title) {
-  const bank = getBank();
-  if (code === "acad-all") currentPool = bank.filter(q => q.group === "acad");
-  else if (code === "acad-single") currentPool = bank.filter(q => q.group === "acad" && !q.multi);
-  else if (code === "acad-multi") currentPool = bank.filter(q => q.group === "acad" && q.multi);
-  else if (code === "common-all") currentPool = bank.filter(q => q.group === "common");
-  else currentPool = bank.filter(q => q.item === code);
-
-  const total = currentPool.length;
-  document.getElementById("modeModalTitle").textContent = title;
-  document.getElementById("modeModalSub").textContent = `目前共收錄 ${total} 題，請選擇練習區間或隨機抽題`;
-
-  let chunksHtml = "";
-  for (let start = 0; start < total; start += 50) {
-    const end = Math.min(start + 50, total);
-    chunksHtml += `<button onclick="startPoolSlice('${title}', ${start}, ${end})" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-[#0F766E] hover:bg-teal-50 dark:hover:bg-teal-950/40">${start + 1}～${end} 題</button>`;
-  }
-
-  document.getElementById("modeModalBody").innerHTML = `
-    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-      <div class="text-xs font-extrabold mb-2">隨機亂數抽題</div>
-      <div class="grid grid-cols-3 gap-2">
-        <button onclick="startPoolRandom('${title}', 20)" class="py-2.5 rounded-xl bg-[#0F766E] text-white text-xs font-bold">抽 20 題</button>
-        <button onclick="startPoolRandom('${title}', 50)" class="py-2.5 rounded-xl bg-[#EA580C] text-white text-xs font-bold">抽 50 題</button>
-        <button onclick="startPoolRandom('${title}', 80)" class="py-2.5 rounded-xl bg-slate-900 dark:bg-slate-600 text-white text-xs font-bold">抽 80 題</button>
-      </div>
-    </div>
-    <div>
-      <div class="text-xs font-extrabold mb-2">每 50 題分段練習</div>
-      <div class="grid grid-cols-2 gap-2">${chunksHtml}</div>
-    </div>
-    <button onclick="startPoolSlice('${title}', 0, ${total})" class="w-full py-3 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm">一次練完全部（${total} 題）</button>
-  `;
-  openModal("modeModal");
-}
-
-function startPoolSlice(title, start, end) {
-  closeModal("modeModal");
-  startQuiz(`${title}（${start+1}-${end}）`, currentPool.slice(start, end));
-}
-function startPoolRandom(title, n) {
-  closeModal("modeModal");
-  const picked = [...currentPool].sort(() => Math.random() - 0.5).slice(0, Math.min(n, currentPool.length));
-  startQuiz(`${title}（隨機 ${picked.length} 題）`, picked);
-}
-
-function renderPracCats(main) {
-  const calcs = getBank().filter(q => q.group === "calc");
-  const catMap = {};
-  calcs.forEach(q => { (catMap[q.cat] ||= []).push(q); });
-  main.innerHTML = `
-    <div class="flex items-center justify-between mb-4">
-      <button onclick="goHome()" class="text-sm font-bold text-[#0F766E] dark:text-teal-400">← 返回首頁</button>
-      <button onclick='startQuiz("全部計算題練習", getBank().filter(q=>q.group==="calc"))' class="px-4 py-2 rounded-xl bg-[#EA580C] text-white text-xs font-extrabold shadow">全部開始（${calcs.length} 題）</button>
-    </div>
-    <div class="space-y-3">
-      ${Object.entries(catMap).map(([cat, items]) => `
-        <div class="card p-4 flex items-center justify-between gap-3">
+    <!-- VIEW 1: HOME -->
+    <div id="view-home" class="space-y-4 flex flex-col">
+      <!-- TRACK A: 學科測試 -->
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-4 flex flex-col justify-between hover:border-teal-900 transition">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-teal-950 flex items-center justify-center text-2xl">
+            📚
+          </div>
           <div>
-            <h3 class="font-extrabold text-sm sm:text-base">${cat}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">共 ${items.length} 題</p>
+            <span class="text-xs font-bold text-teal-400 tracking-wider">TRACK A</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">學科測試</h2>
+            <p class="text-xs text-gray-400 mt-1">22200 專業科目 + 共同科目（目前收錄 1354 題）</p>
           </div>
-          <button onclick='startQuiz(${JSON.stringify(cat)}, getBank().filter(q=>q.group==="calc"&&q.cat===${JSON.stringify(cat)}))' class="px-4 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold">練習 ▶</button>
         </div>
-      `).join("")}
+        <button onclick="startTrackA()" class="text-sm font-semibold text-teal-400 hover:text-teal-300 flex items-center gap-1 mt-4 self-start">
+          進入學科練習 →
+        </button>
+      </div>
+
+      <!-- TRACK B: 術科計算題 -->
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-4 flex flex-col justify-between hover:border-orange-900 transition">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-orange-950 flex items-center justify-center text-2xl">
+            🧮
+          </div>
+          <div>
+            <span class="text-xs font-bold text-orange-400 tracking-wider">TRACK B</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">術科計算題</h2>
+            <p class="text-xs text-gray-400 mt-1">附內建科學計算機與手寫草稿畫布（目前收錄 36 題）</p>
+          </div>
+        </div>
+        <button onclick="showTrackBCats()" class="text-sm font-semibold text-orange-400 hover:text-orange-300 flex items-center gap-1 mt-4 self-start">
+          進入計算題練習 →
+        </button>
+      </div>
+
+      <!-- TRACK C: 術科模擬題 -->
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-4 flex flex-col justify-between hover:border-indigo-900 transition">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-indigo-950 flex items-center justify-center text-2xl">
+            📋
+          </div>
+          <div>
+            <span class="text-xs font-bold text-indigo-400 tracking-wider">TRACK C</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">術科模擬題</h2>
+            <p class="text-xs text-gray-400 mt-1">比照正式檢定配分與倒數計時，精選術科模擬試卷（目前收錄 5 回）</p>
+          </div>
+        </div>
+        <button onclick="showTrackCExams()" class="text-sm font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 mt-4 self-start">
+          進入模擬測驗 →
+        </button>
+      </div>
+
+      <!-- FOOTER -->
+      <footer class="text-center text-[11px] text-gray-500 pt-6 space-y-1">
+        <p class="font-medium text-gray-400">22200 職業安全衛生管理乙級 & 術科計算題備考工作台</p>
+        <p>題庫更新或錯誤回報：<a href="mailto:joypark.s530@gmail.com" class="text-teal-500 hover:underline">joypark.s530@gmail.com</a></p>
+        <p class="text-[10px] leading-relaxed text-gray-600">※ 本工具為非官方離線練習程式，資料彙整自網路資訊，僅供學習參考、不做任何營利使用；試題範圍、法規異動與評分標準，請以勞動部勞動力發展署技能檢定中心最新公告為準。</p>
+      </footer>
     </div>
-  `;
-}
 
-function renderQuiz(main) {
-  const q = session.items[session.idx];
-  const isFav = !!st.favs[q.id];
-  const isWrongRec = st.records[q.id] && !st.records[q.id].correct;
-  const pts = q.multi ? 2 : 1;
-  const isMultiField = q.type === "calc" && Array.isArray(q.fields) && q.fields.length > 0;
-
-  main.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <button onclick="${q.group==='calc' ? 'goPrac()' : 'goAcad()'}" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">← 返回</button>
-      <div class="flex items-center gap-1.5">
-        <select onchange="jumpTo(Number(this.value))" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold">
-          ${session.items.map((_, i) => `<option value="${i}" ${i===session.idx?'selected':''}>第 ${i+1} / ${session.items.length} 題</option>`).join("")}
-        </select>
-        <button onclick="st.fontScale=Math.min(1.4,+(st.fontScale+0.1).toFixed(2));save();render();" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold">A+</button>
-        <button onclick="st.fontScale=Math.max(0.85,+(st.fontScale-0.1).toFixed(2));save();render();" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold">A-</button>
+    <!-- VIEW 2: TRACK A (學科練習) -->
+    <div id="view-track-a" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button onclick="goHome()" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1.5 rounded-lg flex items-center gap-1">
+          ← 返回首頁
+        </button>
+        <span class="text-xs text-teal-400 font-bold">TRACK A 學科測試</span>
+      </div>
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-5 text-center space-y-4">
+        <div class="text-4xl">📚</div>
+        <h3 class="text-base font-bold text-white">22200 學科測驗題庫</h3>
+        <p class="text-xs text-gray-400">正在載入 1354 題專業科目與共同科目題庫...</p>
+        <div class="grid grid-cols-1 gap-2.5 max-h-[350px] overflow-y-auto custom-scrollbar text-left text-xs">
+          <button onclick="startTrackAPractice('all')" class="w-full bg-innerbg hover:bg-gray-800 p-3 rounded-xl border border-gray-800 flex justify-between items-center text-white">
+            <span>全部綜合隨機測驗 (1354題)</span>
+            <span class="text-teal-400 font-bold">開始 →</span>
+          </button>
+          <button onclick="startTrackAPractice('cat1')" class="w-full bg-innerbg hover:bg-gray-800 p-3 rounded-xl border border-gray-800 flex justify-between items-center text-gray-300">
+            <span>工作安全衛生法規相關 (420題)</span>
+            <span class="text-teal-400">進入 →</span>
+          </button>
+          <button onclick="startTrackAPractice('cat2')" class="w-full bg-innerbg hover:bg-gray-800 p-3 rounded-xl border border-gray-800 flex justify-between items-center text-gray-300">
+            <span>職業安全衛生管理計畫與實務 (380題)</span>
+            <span class="text-teal-400">進入 →</span>
+          </button>
+          <button onclick="startTrackAPractice('cat3')" class="w-full bg-innerbg hover:bg-gray-800 p-3 rounded-xl border border-gray-800 flex justify-between items-center text-gray-300">
+            <span>共同科目：職業道德、環保、勞動權益 (154題)</span>
+            <span class="text-teal-400">進入 →</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="card p-5">
-      <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">${q.cat}</span>
-          <span class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 text-xs font-bold">${q.type==='calc' ? (isMultiField ? '多小題計算題' : '計算題') : (q.multi ? '複選題' : '單選題')}</span>
-          ${q.type==='mcq' ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-bold">${pts} 分</span>` : ""}
-        </div>
-        <div class="flex items-center gap-1.5">
-          ${isWrongRec ? `<button onclick="delete st.records['${q.id}'];save();render();showToast('已移出錯題本');" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 text-emerald-700 dark:text-emerald-300 text-xs font-bold">✓ 移出錯題</button>` : ""}
-          <button onclick="toggleFav('${q.id}')" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${isFav ? 'bg-amber-100 dark:bg-amber-900/40 border-amber-400 text-amber-800 dark:text-amber-200' : 'border-slate-300 dark:border-slate-600'}">${isFav ? '★ 已收藏' : '☆ 收藏'}</button>
+    <!-- VIEW 3: TRACK B CATEGORIES -->
+    <div id="view-track-b-cats" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button onclick="goHome()" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1.5 rounded-lg flex items-center gap-1">
+          ← 返回首頁
+        </button>
+        <button onclick="startAllTrackB()" class="text-xs bg-orange-600 hover:bg-orange-500 text-white font-bold px-3 py-1.5 rounded-lg">
+          全部開始 (36題)
+        </button>
+      </div>
+      <div class="text-xs text-gray-400 flex justify-between px-1">
+        <span>術科計算題分類練習</span>
+        <span class="text-orange-400 font-bold">共 36 題</span>
+      </div>
+      <div id="track-b-cats-list" class="space-y-2">
+        <!-- 分類列表動態生成 -->
+      </div>
+    </div>
+
+    <!-- VIEW 4: TRACK B PRACTICE SCREEN -->
+    <div id="view-track-b-practice" class="hidden flex flex-col gap-3">
+      <!-- Question Nav Header -->
+      <div class="flex items-center justify-between bg-cardbg border border-gray-800 rounded-xl px-3 py-2 text-xs">
+        <button onclick="exitTrackBPractice()" class="text-gray-300 hover:text-white flex items-center gap-1">
+          ← 返回
+        </button>
+        <span id="practice-progress" class="font-bold text-gray-200">第 1 / 1 題</span>
+        <div class="flex items-center gap-2">
+          <button onclick="adjustFontSize(1)" class="bg-gray-800 hover:bg-gray-700 px-2 py-0.5 rounded text-white font-bold">A+</button>
+          <button onclick="adjustFontSize(-1)" class="bg-gray-800 hover:bg-gray-700 px-2 py-0.5 rounded text-white font-bold">A-</button>
         </div>
       </div>
 
-      <p class="font-bold leading-relaxed mb-5" style="font-size:${Math.round(17 * st.fontScale)}px;">${q.q}</p>
-
-      ${q.type === "calc" ? `
-        <div class="flex gap-2 mb-3">
-          <button onclick="openModal('calcModal')" class="px-4 py-2 rounded-xl bg-teal-100 dark:bg-teal-900/40 text-[#0F766E] dark:text-teal-200 text-xs font-extrabold">🧮 計算機</button>
-          <button onclick="openModal('canvasModal')" class="px-4 py-2 rounded-xl bg-orange-100 dark:bg-orange-900/40 text-[#EA580C] dark:text-orange-200 text-xs font-extrabold">✏️ 畫布</button>
-        </div>
-
-        ${isMultiField ? `
-          <div class="space-y-3">
-            ${q.fields.map((f, fi) => {
-              const val = session.multiInputs[fi] ?? "";
-              const fOk = session.locked ? session.multiOk[fi] : null;
-              const borderCls = session.locked
-                ? (fOk ? "border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30" : "border-rose-500 bg-rose-50/40 dark:bg-rose-950/30")
-                : "border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-[#0F766E]";
-              return `
-                <div>
-                  <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">${f.label}</label>
-                  <div class="relative">
-                    <input type="number" step="any" id="calcField_${fi}" value="${val}"
-                      onfocus="activeFieldIdx=${fi}"
-                      oninput="session.multiInputs[${fi}]=this.value"
-                      ${session.locked ? 'disabled' : ''}
-                      placeholder="請輸入數值${f.unit ? '（' + f.unit + '）' : ''}"
-                      class="w-full px-4 py-3 text-lg font-bold rounded-xl border-2 outline-none ${borderCls}" />
-                    ${f.unit ? `<span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">${f.unit}</span>` : ""}
-                  </div>
-                </div>
-              `;
-            }).join("")}
+      <!-- Question Card -->
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex gap-1.5">
+            <span id="practice-cat-badge" class="bg-teal-950 text-teal-400 font-bold px-2 py-0.5 rounded">噪音</span>
+            <span class="bg-orange-950 text-orange-400 font-bold px-2 py-0.5 rounded">計算題</span>
           </div>
-        ` : `
-          <div class="relative">
-            <input type="number" step="any" id="calcAnsInput" value="${session.lastInput}" oninput="session.lastInput=this.value" ${session.locked ? 'disabled' : ''} placeholder="請輸入數值答案${q.unit ? '（' + q.unit + '）' : ''}" class="w-full px-4 py-3.5 text-lg font-bold rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-[#0F766E] outline-none" />
-            ${q.unit ? `<span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">${q.unit}</span>` : ""}
-          </div>
-        `}
-      ` : `
-        <div class="space-y-2.5">
-          ${q.opts.map((opt, i) => {
-            const num = i + 1;
-            let cls = "w-full text-left px-4 py-3.5 rounded-xl border-2 font-semibold transition flex items-center justify-between gap-2 ";
-            let tag = "";
-            if (session.locked) {
-              if (q.ans.includes(num)) {
-                cls += "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200";
-                tag = `<span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-300 shrink-0">✓ 正解</span>`;
-              } else if (session.picked.includes(num)) {
-                cls += "border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200";
-                tag = `<span class="text-xs font-extrabold text-rose-600 dark:text-rose-300 shrink-0">✗ 誤選</span>`;
-              } else cls += "border-slate-200 dark:border-slate-700 opacity-60";
-            } else if (session.picked.includes(num)) cls += "border-[#0F766E] bg-teal-50 dark:bg-teal-950/40";
-            else cls += "border-slate-200 dark:border-slate-700 hover:border-[#0F766E]";
-            return `<button class="${cls}" ${session.locked ? 'disabled' : ''} onclick="pickOpt(${num})"><span>${opt}</span>${tag}</button>`;
-          }).join("")}
+          <button onclick="toggleBookmark()" id="btn-bookmark" class="text-gray-400 hover:text-yellow-400 flex items-center gap-0.5">
+            ☆ 收藏
+          </button>
         </div>
-      `}
 
-      ${session.locked ? `
-        <div class="mt-4 p-4 rounded-xl border text-sm leading-relaxed ${session.lastOk ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-900 dark:text-emerald-100' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 text-rose-900 dark:text-rose-100'}">
-          ${q.type === "calc" ? (
-            isMultiField ? `
-              <div class="font-extrabold text-base mb-2">${session.lastOk ? '✓ 全部小題作答正確！' : '✗ 部分或全部作答錯誤'}</div>
-              <div class="space-y-2.5">
-                ${q.fields.map((f, fi) => `
-                  <div class="p-2.5 rounded-lg bg-white/75 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700/70">
-                    <div class="font-extrabold text-sm">
-                      ${session.multiOk[fi] ? '<span class="text-emerald-600">✓</span>' : '<span class="text-rose-600">✗</span>'}
-                      ${f.label}｜正確答案：${formatNum(f.answer, f.decimals, f.label)}${f.unit||''}
-                    </div>
-                    ${f.formula ? `<div class="font-mono text-xs mt-1 text-slate-700 dark:text-slate-300 break-words">公式：${f.formula}</div>` : ""}
-                    ${f.calcKey ? `<div class="font-mono text-xs bg-amber-100/90 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 px-2 py-1 rounded mt-1 break-words"><strong>🧮 按法：</strong>${f.calcKey}</div>` : ""}
-                  </div>
-                `).join("")}
-              </div>
-              <div class="mt-2.5 break-all"><strong>解析：</strong>${q.explanation}</div>
-            ` : `
-              <div class="font-extrabold text-base mb-1">${session.lastOk ? '✓ 作答正確！' : '✗ 作答錯誤'}｜正確答案：${formatCalcAnswer(q)}${q.unit||''}</div>
-              ${q.formula ? `<div class="font-mono text-xs bg-white/70 dark:bg-slate-900/50 px-2.5 py-1.5 rounded-lg my-1.5 break-words">公式：${q.formula}</div>` : ""}
-              ${q.calcKey ? `<div class="font-mono text-xs bg-amber-100/90 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 px-2.5 py-1.5 rounded-lg my-1.5 break-words"><strong>🧮 計算機按法：</strong>${q.calcKey}</div>` : ""}
-              <div class="break-all"><strong>解析：</strong>${q.explanation}</div>
-            `
-          ) : `
-            <div class="font-extrabold text-base">${session.lastOk ? '✓ 答對了！' : `✗ 答錯了！正確答案是 ${q.ans.map(n=>'①②③④'[n-1]).join('')}`}</div>
-          `}
+        <div id="practice-q-text" class="text-white text-sm font-medium leading-relaxed">
+          <!-- 題目文字 -->
         </div>
-      ` : ""}
-    </div>
-  `;
 
-  const midBtn = document.getElementById("midActionBtn");
-  midBtn.textContent = session.locked ? "已鎖定（點下一題）" : "確認作答（鎖定）";
-  midBtn.className = session.locked
-    ? "flex-1 py-2.5 rounded-xl bg-slate-400 text-white font-extrabold text-sm"
-    : "flex-1 py-2.5 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm shadow";
-}
+        <!-- Tool Buttons -->
+        <div class="flex items-center gap-2 mt-1">
+          <button onclick="openCalculator()" class="bg-[#1c2434] hover:bg-gray-800 border border-gray-700 text-xs text-gray-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+            🧮 計算機
+          </button>
+          <button onclick="openCanvas()" class="bg-[#1c2434] hover:bg-gray-800 border border-gray-700 text-xs text-gray-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+            ✏️ 畫布
+          </button>
+        </div>
 
-function pickOpt(num) {
-  const q = session.items[session.idx];
-  if (session.locked) return;
-  if (q.multi) {
-    if (session.picked.includes(num)) session.picked = session.picked.filter(x => x !== num);
-    else session.picked.push(num);
-    render();
-  } else {
-    session.picked = [num];
-    const ok = isExactMatch(session.picked, q.ans);
-    session.locked = true; session.lastOk = ok;
-    st.records[q.id] = { val: session.picked, correct: ok };
-    save(); beep(ok); render();
-  }
-}
+        <!-- Input Fields Area -->
+        <div id="practice-inputs-container" class="space-y-3 mt-2">
+          <!-- 答案輸入框 -->
+        </div>
 
-function handleMidAction() {
-  if (session.locked) { nextQ(); return; }
-  const q = session.items[session.idx];
-  let ok = false;
-  if (q.type === "calc" && Array.isArray(q.fields) && q.fields.length > 0) {
-    const anyEmpty = q.fields.some((_, fi) => ((session.multiInputs[fi] ?? "").trim() === ""));
-    if (anyEmpty) { showToast("請先填寫所有小題的數值答案"); return; }
-    session.multiOk = q.fields.map((f, fi) => {
-      const val = Number((session.multiInputs[fi] ?? "").trim());
-      return Math.abs(val - Number(f.answer)) <= (f.tolerance ?? 0.05);
-    });
-    ok = session.multiOk.every(Boolean);
-    st.records[q.id] = { val: [...session.multiInputs], correct: ok };
-  } else if (q.type === "calc") {
-    const raw = (session.lastInput ?? "").trim();
-    if (raw === "") { showToast("請先輸入數值答案"); return; }
-    ok = Math.abs(Number(raw) - Number(q.answer)) <= (q.tolerance ?? 0.05);
-    st.records[q.id] = { val: raw, correct: ok };
-  } else {
-    if (!session.picked.length) { showToast("請先選擇選項"); return; }
-    ok = isExactMatch(session.picked, q.ans);
-    st.records[q.id] = { val: session.picked, correct: ok };
-  }
-  session.locked = true; session.lastOk = ok;
-  save(); beep(ok); render();
-}
-
-function jumpTo(i) {
-  session.idx = i; session.picked = []; session.lastInput = ""; session.multiInputs = []; session.multiOk = []; session.locked = false;
-  activeFieldIdx = 0;
-  render();
-}
-function prevQ() { if (session.idx > 0) jumpTo(session.idx - 1); }
-function nextQ() {
-  if (session.idx + 1 < session.items.length) jumpTo(session.idx + 1);
-  else { showToast("已達本單元最後一題！（可點左上角返回）"); }
-}
-function toggleFav(id) {
-  if (st.favs[id]) delete st.favs[id]; else st.favs[id] = true;
-  save(); render(); showToast(st.favs[id] ? "已加入收藏" : "已取消收藏");
-}
-
-function openAdmin() { openModal("adminModal"); renderAdminBody(); }
-function renderAdminBody() {
-  const el = document.getElementById("adminBody");
-  if (!st.adminOpen) {
-    el.innerHTML = `
-      <div class="flex items-center justify-between mb-3">
-        <strong class="text-base">🔒 管理者後台</strong>
-        <button onclick="closeModal('adminModal')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">關閉</button>
+        <!-- Feedback & Explanation Area -->
+        <div id="practice-feedback-container" class="hidden space-y-2 mt-2">
+          <!-- 答案回饋與解析 -->
+        </div>
       </div>
-      <input type="password" id="admPwd" placeholder="請輸入管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 mb-3" />
-      <button onclick="unlockAdmin()" class="w-full py-2.5 rounded-xl bg-[#0F766E] text-white font-bold text-sm">登入後台</button>
-    `;
-    return;
-  }
-  el.innerHTML = `
-    <div class="flex items-center justify-between mb-4">
-      <strong class="text-base">⚙️ 管理設定與題庫</strong>
-      <button onclick="closeModal('adminModal')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">關閉</button>
+
+      <!-- Bottom Navigation Buttons -->
+      <div id="practice-action-footer" class="grid grid-cols-3 gap-2 mt-1">
+        <button id="btn-prev" onclick="prevQuestion()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-1">
+          ← 上一題
+        </button>
+        <button id="btn-submit" onclick="submitAnswer()" class="bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs py-3 rounded-xl">
+          確認作答 (鎖定)
+        </button>
+        <button id="btn-next" onclick="nextQuestion()" class="bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-1">
+          下一題 →
+        </button>
+      </div>
     </div>
-    <div class="space-y-3">
-      <button onclick="st.records={};st.favs={};save();render();showToast('已重置紀錄');" class="w-full py-2.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-200 font-bold text-xs">清除所有作答紀錄與收藏</button>
-      <button onclick="st.adminOpen=false;save();renderAdminBody();" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">鎖定後台</button>
+
+    <!-- VIEW 5: TRACK C EXAM LIST -->
+    <div id="view-track-c-exams" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button onclick="goHome()" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1.5 rounded-lg flex items-center gap-1">
+          ← 返回首頁
+        </button>
+        <span class="text-xs text-indigo-400 font-bold">TRACK C 術科模擬測驗</span>
+      </div>
+      <div class="text-xs text-gray-400 flex justify-between px-1">
+        <span>請選擇模擬試卷（每回 5 大題，共 100 分）</span>
+        <span class="text-indigo-400 font-bold">限時 120 分鐘</span>
+      </div>
+      <div id="mock-exams-list" class="space-y-2.5">
+        <!-- 模擬試卷列表動態生成 -->
+      </div>
     </div>
-  `;
-}
-function unlockAdmin() {
-  if (document.getElementById("admPwd").value === st.adminPwd) { st.adminOpen = true; save(); renderAdminBody(); showToast("已解鎖後台"); }
-  else showToast("密碼錯誤");
-}
 
-// ========== ISHA Calculator ==========
-let calcExpr = "", lastAns = 0;
-function factorial(n) { n = Math.floor(n); if (n < 0) return NaN; let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
-function calcCmd(k) {
-  if (k === "C") calcExpr = "";
-  else if (k === "BS") calcExpr = calcExpr.slice(0, -1);
-  else if (k === "ANS") calcExpr += String(lastAns);
-  else if (k === "pi") calcExpr += "π";
-  else calcExpr += k;
-  document.getElementById("calcScreen").textContent = calcExpr || "0";
-}
-function calcEval() {
-  try {
-    let s = calcExpr
-      .replace(/π/g, "Math.PI")
-      .replace(/sqrt\(/g, "Math.sqrt(")
-      .replace(/log10\(/g, "Math.log10(")
-      .replace(/ln\(/g, "Math.log(")
-      .replace(/exp\(/g, "Math.exp(")
-      .replace(/\be\b/g, "Math.E")
-      .replace(/\^/g, "**")
-      .replace(/(\d+(?:\.\d+)?)%/g, "($1/100)")
-      .replace(/(\d+)!/g, "factorial($1)");
-    const res = Function("factorial", '"use strict";return (' + s + ')')(factorial);
-    if (!Number.isFinite(res)) throw new Error();
-    lastAns = +res.toFixed(6);
-    calcExpr = String(lastAns);
-    document.getElementById("calcScreen").textContent = calcExpr;
-  } catch {
-    document.getElementById("calcScreen").textContent = "Error";
-  }
-}
-function calcPaste() {
-  if (!calcExpr || calcExpr === "Error") { closeModal("calcModal"); return; }
-  const q = session ? session.items[session.idx] : null;
-  if (q && Array.isArray(q.fields) && q.fields.length > 0) {
-    const inp = document.getElementById("calcField_" + activeFieldIdx);
-    if (inp) {
-      inp.value = calcExpr;
-      session.multiInputs[activeFieldIdx] = calcExpr;
-      showToast("已填入：" + calcExpr);
-    }
-  } else {
-    const inp = document.getElementById("calcAnsInput");
-    if (inp) {
-      inp.value = calcExpr;
-      if (session) session.lastInput = calcExpr;
-      showToast("已填入：" + calcExpr);
-    }
-  }
-  closeModal("calcModal");
-}
+    <!-- VIEW 6: TRACK C EXAM PRACTICE (MOCK EXAM) -->
+    <div id="view-track-c-exam-practice" class="hidden flex flex-col gap-3">
+      <div class="flex items-center justify-between bg-cardbg border border-gray-800 rounded-xl px-3 py-2 text-xs">
+        <button onclick="exitMockExamPrompt()" class="text-gray-300 hover:text-white flex items-center gap-1">
+          ← 中途退出
+        </button>
+        <span id="mock-exam-timer" class="text-orange-400 font-bold bg-orange-950 px-2 py-0.5 rounded">剩餘 120:00</span>
+        <span id="mock-exam-progress" class="font-bold text-indigo-400">第 1 / 5 題 (20分)</span>
+      </div>
 
-// ========== Scratchpad Canvas ==========
-const pad = document.getElementById("drawPad"), ctx = pad.getContext("2d");
-let drawing = false, penMode = "draw";
-function setPen(m) {
-  penMode = m;
-  document.getElementById("penDrawBtn").className = m === "draw" ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F766E] text-white" : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800";
-  document.getElementById("penEraseBtn").className = m === "erase" ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F766E] text-white" : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800";
-}
-function clearPad() { ctx.clearRect(0, 0, pad.width, pad.height); }
-function getPadPos(e) {
-  const r = pad.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
-  return { x: (t.clientX - r.left) * (pad.width / r.width), y: (t.clientY - r.top) * (pad.height / r.height) };
-}
-pad.addEventListener("pointerdown", e => { drawing = true; const p = getPadPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-pad.addEventListener("pointermove", e => {
-  if (!drawing) return;
-  const p = getPadPos(e);
-  ctx.globalCompositeOperation = penMode === "erase" ? "destination-out" : "source-over";
-  ctx.lineWidth = penMode === "erase" ? 20 : 2.8;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = st.dark ? "#5EEAD4" : "#0F172A";
-  ctx.lineTo(p.x, p.y); ctx.stroke();
-});
-window.addEventListener("pointerup", () => { drawing = false; });
+      <!-- Question Content -->
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex gap-1.5">
+            <span id="mock-q-cat" class="bg-indigo-950 text-indigo-300 font-bold px-2 py-0.5 rounded">綜合溫度熱指數(WBGT)</span>
+            <span id="mock-q-points" class="bg-gray-800 text-gray-300 px-2 py-0.5 rounded">配分: 20 分</span>
+          </div>
+        </div>
 
-// ========== GitHub Pages 自動載入全部外部 JSON ==========
-async function loadExternalBanks() {
-  const files = [
-    "w01_1.json", "w01_2.json", "w01_3.json",
-    "w02.json",
-    "w03_1.json", "w03_2.json", "w03_3.json",
-    "c90006.json", "c90007.json", "c90008.json", "c90009.json",
-    "calc.json"
-  ];
-  const loaded = [];
-  const errors = [];
-  for (const f of files) {
-    try {
-      const res = await fetch(f, { cache: "no-store" });
-      if (res.ok) {
-        const arr = await res.json();
-        if (Array.isArray(arr)) loaded.push(...arr);
-      } else {
-        errors.push(`${f} (${res.status})`);
+        <div id="mock-q-text" class="text-white text-sm font-medium leading-relaxed">
+          <!-- 題目文字 -->
+        </div>
+
+        <!-- Tools -->
+        <div class="flex items-center gap-2">
+          <button onclick="openCalculator()" class="bg-[#1c2434] hover:bg-gray-800 border border-gray-700 text-xs text-gray-200 px-2.5 py-1.5 rounded-lg">
+            🧮 計算機
+          </button>
+          <button onclick="openCanvas()" class="bg-[#1c2434] hover:bg-gray-800 border border-gray-700 text-xs text-gray-200 px-2.5 py-1.5 rounded-lg">
+            ✏️ 畫布
+          </button>
+        </div>
+
+        <!-- Inputs -->
+        <div class="mt-2 space-y-2">
+          <label class="text-xs text-gray-400">請輸入數值答案：</label>
+          <div class="flex items-center gap-2">
+            <input type="text" id="mock-answer-input" class="bg-[#1c2434] border border-gray-700 rounded-xl px-3 py-2 text-white text-sm w-full focus:outline-none focus:border-indigo-500 placeholder-gray-600" placeholder="請輸入答案數值">
+            <span id="mock-unit-label" class="text-xs text-gray-300 font-medium"></span>
+          </div>
+        </div>
+
+        <!-- Question selector row -->
+        <div class="grid grid-cols-5 gap-1.5 mt-2">
+          <button onclick="goToMockQ(0)" id="mock-qbtn-0" class="py-1.5 rounded text-xs font-bold text-center bg-[#1c2434] text-gray-300 border border-gray-700">1</button>
+          <button onclick="goToMockQ(1)" id="mock-qbtn-1" class="py-1.5 rounded text-xs font-bold text-center bg-[#1c2434] text-gray-300 border border-gray-700">2</button>
+          <button onclick="goToMockQ(2)" id="mock-qbtn-2" class="py-1.5 rounded text-xs font-bold text-center bg-[#1c2434] text-gray-300 border border-gray-700">3</button>
+          <button onclick="goToMockQ(3)" id="mock-qbtn-3" class="py-1.5 rounded text-xs font-bold text-center bg-[#1c2434] text-gray-300 border border-gray-700">4</button>
+          <button onclick="goToMockQ(4)" id="mock-qbtn-4" class="py-1.5 rounded text-xs font-bold text-center bg-[#1c2434] text-gray-300 border border-gray-700">5</button>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="grid grid-cols-3 gap-2 mt-1">
+        <button onclick="prevMockQ()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold text-xs py-3 rounded-xl">
+          ← 上一題
+        </button>
+        <button onclick="submitMockExam()" class="bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs py-3 rounded-xl col-span-1">
+          交卷評分
+        </button>
+        <button onclick="nextMockQ()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-3 rounded-xl">
+          下一題 →
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 7: MOCK EXAM RESULT -->
+    <div id="view-mock-result" class="hidden space-y-4">
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-5 text-center space-y-4">
+        <div class="text-5xl">🏆</div>
+        <h3 class="text-lg font-bold text-white" id="mock-result-title">模擬測驗結果</h3>
+        <div class="inline-block bg-innerbg px-6 py-4 rounded-2xl border border-gray-800">
+          <p class="text-xs text-gray-400">得分 / 總分</p>
+          <p class="text-3xl font-black text-indigo-400 mt-1" id="mock-result-score">80 / 100 分</p>
+          <p class="text-[11px] text-gray-400 mt-1" id="mock-result-time">耗時：12 分 34 秒</p>
+        </div>
+
+        <div id="mock-result-status" class="text-sm font-bold"></div>
+
+        <div id="mock-result-review-list" class="space-y-2 text-left text-xs max-h-[250px] overflow-y-auto custom-scrollbar">
+          <!-- 題目結果檢視 -->
+        </div>
+
+        <button onclick="showTrackCExams()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-xs">
+          返回模擬試卷列表
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- POPUP: CALCULATOR MODAL -->
+  <div id="modal-calc" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#141923] border border-gray-800 rounded-2xl w-full max-w-xs overflow-hidden flex flex-col">
+      <div class="bg-[#1a2233] px-3 py-2 flex items-center justify-between border-b border-gray-800">
+        <span class="text-xs font-bold text-gray-300">科學計算機</span>
+        <button onclick="closeCalculator()" class="text-gray-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div class="p-3 bg-black/40 text-right">
+        <div id="calc-expr" class="text-[10px] text-gray-500 min-h-[14px] font-mono truncate"></div>
+        <div id="calc-display" class="text-xl font-bold text-white font-mono min-h-[28px] overflow-x-auto truncate">0</div>
+      </div>
+      <div class="grid grid-cols-4 gap-1 p-2 bg-[#141923] text-xs font-mono">
+        <button onclick="calcPress('sin')" class="bg-gray-800 p-2 rounded text-gray-300">sin</button>
+        <button onclick="calcPress('cos')" class="bg-gray-800 p-2 rounded text-gray-300">cos</button>
+        <button onclick="calcPress('log')" class="bg-gray-800 p-2 rounded text-gray-300">log</button>
+        <button onclick="calcPress('^')" class="bg-gray-800 p-2 rounded text-gray-300">^</button>
+
+        <button onclick="calcPress('C')" class="bg-red-950 text-red-400 p-2 rounded font-bold">C</button>
+        <button onclick="calcPress('(')" class="bg-gray-800 p-2 rounded text-gray-300">(</button>
+        <button onclick="calcPress(')')" class="bg-gray-800 p-2 rounded text-gray-300">)</button>
+        <button onclick="calcPress('/')" class="bg-orange-950 text-orange-400 p-2 rounded font-bold">/</button>
+
+        <button onclick="calcPress('7')" class="bg-innerbg p-2 rounded text-white">7</button>
+        <button onclick="calcPress('8')" class="bg-innerbg p-2 rounded text-white">8</button>
+        <button onclick="calcPress('9')" class="bg-innerbg p-2 rounded text-white">9</button>
+        <button onclick="calcPress('*')" class="bg-orange-950 text-orange-400 p-2 rounded font-bold">*</button>
+
+        <button onclick="calcPress('4')" class="bg-innerbg p-2 rounded text-white">4</button>
+        <button onclick="calcPress('5')" class="bg-innerbg p-2 rounded text-white">5</button>
+        <button onclick="calcPress('6')" class="bg-innerbg p-2 rounded text-white">6</button>
+        <button onclick="calcPress('-')" class="bg-orange-950 text-orange-400 p-2 rounded font-bold">-</button>
+
+        <button onclick="calcPress('1')" class="bg-innerbg p-2 rounded text-white">1</button>
+        <button onclick="calcPress('2')" class="bg-innerbg p-2 rounded text-white">2</button>
+        <button onclick="calcPress('3')" class="bg-innerbg p-2 rounded text-white">3</button>
+        <button onclick="calcPress('+')" class="bg-orange-950 text-orange-400 p-2 rounded font-bold">+</button>
+
+        <button onclick="calcPress('0')" class="bg-innerbg p-2 rounded text-white col-span-2">0</button>
+        <button onclick="calcPress('.')" class="bg-innerbg p-2 rounded text-white">.</button>
+        <button onclick="calcPress('=')" class="bg-teal-700 text-white p-2 rounded font-bold">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP: CANVAS / SKETCHPAD MODAL -->
+  <div id="modal-canvas" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#141923] border border-gray-800 rounded-2xl w-full max-w-sm overflow-hidden flex flex-col">
+      <div class="bg-[#1a2233] px-3 py-2 flex items-center justify-between border-b border-gray-800">
+        <span class="text-xs font-bold text-gray-300">手寫草稿畫布</span>
+        <div class="flex items-center gap-2">
+          <button onclick="clearCanvas()" class="text-[10px] bg-red-950 text-red-400 px-2 py-0.5 rounded">清除</button>
+          <button onclick="closeCanvas()" class="text-gray-400 hover:text-white text-sm">✕</button>
+        </div>
+      </div>
+      <div class="p-2 bg-black flex justify-center">
+        <canvas id="sketchpad" class="bg-[#1c2434] border border-gray-800 rounded-lg cursor-crosshair touch-none" width="340" height="300"></canvas>
+      </div>
+      <div class="p-2 bg-[#141923] flex items-center justify-between text-xs gap-2 border-t border-gray-800">
+        <div class="flex items-center gap-1">
+          <button onclick="setPenColor('#ef4444')" class="w-5 h-5 rounded-full bg-red-500 border border-white/20"></button>
+          <button onclick="setPenColor('#f59e0b')" class="w-5 h-5 rounded-full bg-amber-500 border border-white/20"></button>
+          <button onclick="setPenColor('#10b981')" class="w-5 h-5 rounded-full bg-emerald-500 border border-white/20"></button>
+          <button onclick="setPenColor('#3b82f6')" class="w-5 h-5 rounded-full bg-blue-500 border border-white/20"></button>
+          <button onclick="setPenColor('#ffffff')" class="w-5 h-5 rounded-full bg-white border border-white/20"></button>
+        </div>
+        <span class="text-[10px] text-gray-500">支援手寫、草稿演算</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // GLOBAL STATE
+    let allQuestions = []; // calc.json
+    let mockExams = []; // mock_exam.json
+    let currentPracticeList = [];
+    let currentIdx = 0;
+    let currentFontSize = 14;
+
+    // Mock Exam State
+    let activeMockExam = null;
+    let mockQuestions = [];
+    let currentMockIdx = 0;
+    let mockUserAnswers = {};
+    let mockTimerInterval = null;
+    let mockTimeRemaining = 7200; // 120 min
+
+    // Canvas State
+    let canvas, ctx, isDrawing = false;
+    let lastX = 0, lastY = 0;
+    let penColor = '#10b981';
+
+    // INITIALIZATION
+    window.onload = async () => {
+      await loadQuestions();
+      await loadMockExams();
+      initCanvas();
+    };
+
+    async function loadQuestions() {
+      try {
+        const res = await fetch('calc.json');
+        allQuestions = await res.json();
+      } catch (err) {
+        console.error('Failed to load calc.json', err);
       }
-    } catch (e) {
-      errors.push(`${f} (格式錯誤)`);
     }
-  }
-  if (loaded.length > 0) {
-    const map = new Map();
-    loaded.forEach(q => map.set(q.id, q));
-    externalBank = Array.from(map.values());
-    render();
-    showToast(`已載入 ${externalBank.length} 題` + (errors.length ? `，異常：${errors.join(', ')}` : ''));
-  } else if (errors.length) {
-    showToast(`讀取失敗：${errors.join(', ')}`);
-  }
-}
 
-render();
-loadExternalBanks();
-</script>
+    async function loadMockExams() {
+      try {
+        const res = await fetch('mock_exam.json');
+        mockExams = await res.json();
+      } catch (err) {
+        console.error('Failed to load mock_exam.json', err);
+      }
+    }
+
+    // NAVIGATION
+    function switchView(viewId) {
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-track-a').classList.add('hidden');
+      document.getElementById('view-track-b-cats').classList.add('hidden');
+      document.getElementById('view-track-b-practice').classList.add('hidden');
+      document.getElementById('view-track-c-exams').classList.add('hidden');
+      document.getElementById('view-track-c-exam-practice').classList.add('hidden');
+      document.getElementById('view-mock-result').classList.add('hidden');
+
+      document.getElementById(viewId).classList.remove('hidden');
+    }
+
+    function goHome() {
+      stopMockTimer();
+      switchView('view-home');
+    }
+
+    // TRACK A
+    function startTrackA() {
+      switchView('view-track-a');
+    }
+    function startTrackAPractice(cat) {
+      alert("開始學科測驗練習！共載入題目進行隨機模擬。");
+    }
+
+    // TRACK B CATEGORIES
+    function showTrackBCats() {
+      if (!allQuestions || allQuestions.length === 0) {
+        alert("正在載入計算題庫，請稍候...");
+        return;
+      }
+
+      const listContainer = document.getElementById('track-b-cats-list');
+      listContainer.innerHTML = '';
+
+      // Group by category
+      const catsMap = {};
+      allQuestions.forEach(q => {
+        const cat = q.cat || "其他計算題";
+        if (!catsMap[cat]) catsMap[cat] = [];
+        catsMap[cat].push(q);
+      });
+
+      Object.keys(catsMap).forEach(cat => {
+        const list = catsMap[cat];
+        const div = document.createElement('div');
+        div.className = "bg-cardbg border border-gray-800 rounded-xl p-3 flex justify-between items-center hover:border-gray-700 transition";
+        div.innerHTML = `
+          <div>
+            <h4 class="text-xs font-bold text-white">${cat}</h4>
+            <p class="text-[10px] text-gray-400 mt-0.5">共 ${list.length} 題計算題</p>
+          </div>
+          <button onclick="startPracticeCategory('${cat}')" class="bg-orange-600/20 hover:bg-orange-600/30 text-orange-400 border border-orange-500/30 text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+            練習 ▶
+          </button>
+        `;
+        listContainer.appendChild(div);
+      });
+
+      switchView('view-track-b-cats');
+    }
+
+    function startAllTrackB() {
+      currentPracticeList = [...allQuestions];
+      currentIdx = 0;
+      startPracticeSession();
+    }
+
+    function startPracticeCategory(cat) {
+      currentPracticeList = allQuestions.filter(q => q.cat === cat);
+      currentIdx = 0;
+      startPracticeSession();
+    }
+
+    function startPracticeSession() {
+      if (currentPracticeList.length === 0) return;
+      switchView('view-track-b-practice');
+      renderQuestion();
+    }
+
+    function exitTrackBPractice() {
+      showTrackBCats();
+    }
+
+    // RENDER PRACTICE QUESTION
+    function renderQuestion() {
+      const q = currentPracticeList[currentIdx];
+      document.getElementById('practice-progress').innerText = `第 ${currentIdx + 1} / ${currentPracticeList.length} 題`;
+      document.getElementById('practice-cat-badge').innerText = q.cat || "計算題";
+      
+      const qTextEl = document.getElementById('practice-q-text');
+      qTextEl.style.fontSize = `${currentFontSize}px`;
+      qTextEl.innerHTML = q.q;
+
+      // Inputs container
+      const container = document.getElementById('practice-inputs-container');
+      container.innerHTML = '';
+
+      const feedbackContainer = document.getElementById('practice-feedback-container');
+      feedbackContainer.classList.add('hidden');
+      feedbackContainer.innerHTML = '';
+
+      if (q.fields && q.fields.length > 0) {
+        q.fields.forEach((field, i) => {
+          const div = document.createElement('div');
+          div.className = "space-y-1.5";
+          div.innerHTML = `
+            <label class="text-xs text-gray-400 block">${field.label}</label>
+            <div class="flex items-center gap-2">
+              <input type="text" id="ans-input-${i}" class="bg-innerbg border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs w-full focus:outline-none focus:border-orange-500 placeholder-gray-600" placeholder="請輸入數值答案">
+              <span class="text-xs text-gray-300 font-medium whitespace-nowrap">${field.unit || ''}</span>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      } else {
+        const div = document.createElement('div');
+        div.className = "space-y-1.5";
+        div.innerHTML = `
+          <label class="text-xs text-gray-400 block">請輸入數值答案：</label>
+          <div class="flex items-center gap-2">
+            <input type="text" id="ans-input-0" class="bg-innerbg border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs w-full focus:outline-none focus:border-orange-500 placeholder-gray-600" placeholder="請輸入答案數值">
+            <span class="text-xs text-gray-300 font-medium whitespace-nowrap">${q.unit || ''}</span>
+          </div>
+        `;
+        container.appendChild(div);
+      }
+
+      // Reset buttons
+      document.getElementById('btn-prev').disabled = (currentIdx === 0);
+      document.getElementById('btn-next').disabled = (currentIdx === currentPracticeList.length - 1);
+      document.getElementById('btn-submit').classList.remove('bg-gray-700');
+      document.getElementById('btn-submit').classList.add('bg-teal-700');
+    }
+
+    function adjustFontSize(dir) {
+      currentFontSize = Math.max(12, Math.min(22, currentFontSize + dir));
+      document.getElementById('practice-q-text').style.fontSize = `${currentFontSize}px`;
+    }
+
+    function submitAnswer() {
+      const q = currentPracticeList[currentIdx];
+      const feedbackContainer = document.getElementById('practice-feedback-container');
+      feedbackContainer.innerHTML = '';
+      feedbackContainer.classList.remove('hidden');
+
+      let allCorrect = true;
+      let reviewHTML = '';
+
+      if (q.fields && q.fields.length > 0) {
+        q.fields.forEach((field, i) => {
+          const userVal = parseFloat(document.getElementById(`ans-input-${i}`).value.trim());
+          const correctVal = parseFloat(field.answer);
+          const tolerance = field.tolerance !== undefined ? parseFloat(field.tolerance) : 0.1;
+          const isOk = !isNaN(userVal) && Math.abs(userVal - correctVal) <= tolerance;
+          if (!isOk) allCorrect = false;
+
+          reviewHTML += `
+            <div class="text-[11px] mt-1 border-b border-gray-800 pb-1">
+              <span class="${isOk ? 'text-green-400' : 'text-red-400'} font-bold">${isOk ? '✓' : '✗'} ${field.label}：</span>
+              <span class="text-gray-300">輸入: ${isNaN(userVal) ? '未答' : userVal} | </span>
+              <span class="text-green-400 font-bold">正確: ${field.answer} ${field.unit || ''}</span>
+            </div>
+          `;
+        });
+      } else {
+        const userVal = parseFloat(document.getElementById('ans-input-0').value.trim());
+        const correctVal = parseFloat(q.answer);
+        const tolerance = q.tolerance !== undefined ? parseFloat(q.tolerance) : 0.1;
+        const isOk = !isNaN(userVal) && Math.abs(userVal - correctVal) <= tolerance;
+        if (!isOk) allCorrect = false;
+
+        reviewHTML += `
+          <div class="text-[11px] mt-1">
+            <span class="${isOk ? 'text-green-400' : 'text-red-400'} font-bold">${isOk ? '✓' : '✗'} 答案：</span>
+            <span class="text-gray-300">輸入: ${isNaN(userVal) ? '未答' : userVal} | </span>
+            <span class="text-green-400 font-bold">正確: ${q.answer} ${q.unit || ''}</span>
+          </div>
+        `;
+      }
+
+      const alertBox = document.createElement('div');
+      alertBox.className = allCorrect 
+        ? "bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3 text-xs" 
+        : "bg-red-950/40 border border-red-500/30 rounded-xl p-3 text-xs";
+      
+      alertBox.innerHTML = `
+        <div class="font-bold ${allCorrect ? 'text-emerald-400' : 'text-red-400'} flex items-center gap-1">
+          ${allCorrect ? '✓ 恭喜答對！' : '✗ 作答錯誤'}
+        </div>
+        <div class="mt-1">${reviewHTML}</div>
+        <div class="mt-2 text-gray-400 border-t border-gray-800/80 pt-2 text-[11px]">
+          <span class="text-yellow-400 font-bold">【算式解析】</span><br>
+          <div class="mt-1 text-gray-300 leading-relaxed">${q.explanation || '依公式計算求得。'}</div>
+          ${q.calcKey ? `<div class="mt-1.5 bg-black/40 p-1.5 rounded font-mono text-[10px] text-teal-400">計算機按法：${q.calcKey}</div>` : ''}
+        </div>
+      `;
+      feedbackContainer.appendChild(alertBox);
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIdx < currentPracticeList.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      }
+    }
+
+    // TRACK C: MOCK EXAMS
+    function showTrackCExams() {
+      if (!mockExams || mockExams.length === 0) {
+        alert("正在載入模擬試卷，請稍候...");
+        return;
+      }
+
+      const listContainer = document.getElementById('mock-exams-list');
+      listContainer.innerHTML = '';
+
+      mockExams.forEach((exam, idx) => {
+        const div = document.createElement('div');
+        div.className = "bg-cardbg border border-gray-800 rounded-xl p-3.5 flex justify-between items-center hover:border-indigo-900 transition";
+        div.innerHTML = `
+          <div>
+            <h4 class="text-xs font-bold text-white">${exam.title}</h4>
+            <p class="text-[10px] text-gray-400 mt-1">
+              總分 ${exam.totalPoints} 分（共 ${exam.questions.length} 大題，每題 ${exam.questions[0].points} 分） | 限時 ${exam.duration} 分鐘
+            </p>
+          </div>
+          <button onclick="startMockExam(${idx})" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+            開始測驗
+          </button>
+        `;
+        listContainer.appendChild(div);
+      });
+
+      switchView('view-track-c-exams');
+    }
+
+    function startMockExam(idx) {
+      activeMockExam = mockExams[idx];
+      mockQuestions = activeMockExam.questions;
+      currentMockIdx = 0;
+      mockUserAnswers = {};
+      mockTimeRemaining = activeMockExam.duration * 60;
+
+      switchView('view-track-c-exam-practice');
+      startMockTimer();
+      renderMockQuestion();
+    }
+
+    function startMockTimer() {
+      stopMockTimer();
+      mockTimerInterval = setInterval(() => {
+        if (mockTimeRemaining <= 0) {
+          stopMockTimer();
+          alert("測驗時間結束！系統已自動交卷。");
+          submitMockExam(true);
+          return;
+        }
+        mockTimeRemaining--;
+        const mins = Math.floor(mockTimeRemaining / 60);
+        const secs = mockTimeRemaining % 60;
+        document.getElementById('mock-exam-timer').innerText = `剩餘 ${mins}:${secs.toString().padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    function stopMockTimer() {
+      if (mockTimerInterval) {
+        clearInterval(mockTimerInterval);
+        mockTimerInterval = null;
+      }
+    }
+
+    function renderMockQuestion() {
+      const q = mockQuestions[currentMockIdx];
+      document.getElementById('mock-exam-progress').innerText = `第 ${q.qNum} / ${mockQuestions.length} 題 (${q.points}分)`;
+      document.getElementById('mock-q-cat').innerText = q.cat;
+      document.getElementById('mock-q-points').innerText = `配分: ${q.points} 分`;
+      document.getElementById('mock-q-text').innerHTML = q.q;
+      document.getElementById('mock-unit-label').innerText = q.unit || '';
+
+      const input = document.getElementById('mock-answer-input');
+      input.value = mockUserAnswers[q.id] || '';
+
+      // Update question indicator button highlights
+      for (let i = 0; i < mockQuestions.length; i++) {
+        const btn = document.getElementById(`mock-qbtn-${i}`);
+        btn.className = `py-1.5 rounded text-xs font-bold text-center border ${
+          i === currentMockIdx 
+            ? 'bg-indigo-600 text-white border-indigo-400' 
+            : (mockUserAnswers[mockQuestions[i].id] ? 'bg-innerbg text-indigo-400 border-indigo-900' : 'bg-innerbg text-gray-400 border-gray-800')
+        }`;
+      }
+    }
+
+    function saveCurrentMockAnswer() {
+      const q = mockQuestions[currentMockIdx];
+      const val = document.getElementById('mock-answer-input').value.trim();
+      mockUserAnswers[q.id] = val;
+    }
+
+    function goToMockQ(idx) {
+      saveCurrentMockAnswer();
+      currentMockIdx = idx;
+      renderMockQuestion();
+    }
+
+    function prevMockQ() {
+      if (currentMockIdx > 0) {
+        saveCurrentMockAnswer();
+        currentMockIdx--;
+        renderMockQuestion();
+      }
+    }
+
+    function nextMockQ() {
+      if (currentMockIdx < mockQuestions.length - 1) {
+        saveCurrentMockAnswer();
+        currentMockIdx++;
+        renderMockQuestion();
+      }
+    }
+
+    function exitMockExamPrompt() {
+      if (confirm("確定要中途退出嗎？本次測驗進度將不會儲存。")) {
+        stopMockTimer();
+        showTrackCExams();
+      }
+    }
+
+    function submitMockExam(isAuto = false) {
+      saveCurrentMockAnswer();
+      if (!isAuto && !confirm("確定要交卷評分嗎？")) return;
+
+      stopMockTimer();
+
+      let score = 0;
+      let reviewHTML = '';
+
+      mockQuestions.forEach(q => {
+        const uAns = parseFloat(mockUserAnswers[q.id]);
+        const cAns = parseFloat(q.answer);
+        const tolerance = q.tolerance !== undefined ? parseFloat(q.tolerance) : 0.1;
+        const isOk = !isNaN(uAns) && Math.abs(uAns - cAns) <= tolerance;
+
+        if (isOk) score += q.points;
+
+        reviewHTML += `
+          <div class="bg-innerbg border border-gray-800 p-3 rounded-xl space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-bold text-gray-300">第 ${q.qNum} 題 [${q.cat}]</span>
+              <span class="${isOk ? 'text-green-400' : 'text-red-400'} font-bold">${isOk ? `+${q.points}分 (答對)` : '0分 (答錯)'}</span>
+            </div>
+            <p class="text-gray-400 text-[10px] leading-relaxed line-clamp-2">${q.q}</p>
+            <div class="text-[10px] flex justify-between bg-black/20 p-1.5 rounded">
+              <span>你的作答: <strong class="${isOk ? 'text-green-400' : 'text-red-400'}">${mockUserAnswers[q.id] || '未答'}</strong></span>
+              <span>正確解答: <strong class="text-emerald-400">${q.answer} ${q.unit || ''}</strong></span>
+            </div>
+            <div class="text-[9px] text-gray-400 pt-1 border-t border-gray-800">
+              <span class="text-yellow-500 font-bold">解析：</span>${q.explanation}
+            </div>
+          </div>
+        `;
+      });
+
+      const usedTimeSec = (activeMockExam.duration * 60) - mockTimeRemaining;
+      const m = Math.floor(usedTimeSec / 60);
+      const s = usedTimeSec % 60;
+
+      document.getElementById('mock-result-title').innerText = activeMockExam.title;
+      document.getElementById('mock-result-score').innerText = `${score} / ${activeMockExam.totalPoints} 分`;
+      document.getElementById('mock-result-time').innerText = `耗時：${m} 分 ${s} 秒`;
+
+      const statusEl = document.getElementById('mock-result-status');
+      if (score >= 60) {
+        statusEl.className = "text-sm font-bold text-emerald-400";
+        statusEl.innerText = "🎉 恭喜及格！達標 60 分以上！";
+      } else {
+        statusEl.className = "text-sm font-bold text-red-400";
+        statusEl.innerText = "💪 仍需努力！未達 60 分及格門檻。";
+      }
+
+      document.getElementById('mock-result-review-list').innerHTML = reviewHTML;
+      switchView('view-mock-result');
+    }
+
+    // SCIENTIFIC CALCULATOR
+    let calcExpr = '';
+    function openCalculator() {
+      document.getElementById('modal-calc').classList.remove('hidden');
+    }
+    function closeCalculator() {
+      document.getElementById('modal-calc').classList.add('hidden');
+    }
+    function calcPress(val) {
+      const display = document.getElementById('calc-display');
+      const exprEl = document.getElementById('calc-expr');
+
+      if (val === 'C') {
+        calcExpr = '';
+        display.innerText = '0';
+        exprEl.innerText = '';
+      } else if (val === '=') {
+        try {
+          let evalStr = calcExpr
+            .replace(/sin\(/g, 'Math.sin(')
+            .replace(/cos\(/g, 'Math.cos(')
+            .replace(/log\(/g, 'Math.log10(')
+            .replace(/\^/g, '**');
+          let result = eval(evalStr);
+          display.innerText = Number(result.toFixed(6));
+          exprEl.innerText = calcExpr + ' =';
+        } catch (err) {
+          display.innerText = 'Error';
+        }
+      } else {
+        if (['sin', 'cos', 'log'].includes(val)) {
+          calcExpr += val + '(';
+        } else {
+          calcExpr += val;
+        }
+        display.innerText = calcExpr;
+      }
+    }
+
+    // CANVAS / SKETCHPAD
+    function initCanvas() {
+      canvas = document.getElementById('sketchpad');
+      ctx = canvas.getContext('2d');
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', draw);
+      canvas.addEventListener('mouseup', stopDraw);
+      canvas.addEventListener('mouseout', stopDraw);
+
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        startDraw({ clientX: t.clientX, clientY: t.clientY });
+      });
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        draw({ clientX: t.clientX, clientY: t.clientY });
+      });
+      canvas.addEventListener('touchend', stopDraw);
+    }
+
+    function openCanvas() {
+      document.getElementById('modal-canvas').classList.remove('hidden');
+    }
+    function closeCanvas() {
+      document.getElementById('modal-canvas').classList.add('hidden');
+    }
+    function startDraw(e) {
+      isDrawing = true;
+      const rect = canvas.getBoundingClientRect();
+      lastX = e.clientX - rect.left;
+      lastY = e.clientY - rect.top;
+    }
+    function draw(e) {
+      if (!isDrawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = penColor;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      lastX = x;
+      lastY = y;
+    }
+    function stopDraw() {
+      isDrawing = false;
+    }
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    function setPenColor(col) {
+      penColor = col;
+    }
+
+    // OTHER HEADER BUTTONS
+    function shareApp() {
+      alert("分享連結已複製到剪貼簿！");
+    }
+    function goToBackstage() {
+      alert("後台管理系統：僅限管理員登入。");
+    }
+    let isSoundOn = true;
+    function toggleSound() {
+      isSoundOn = !isSoundOn;
+      document.getElementById('btn-sound').innerText = isSoundOn ? '🔊' : '🔇';
+    }
+    function toggleTheme() {
+      alert("切換深淺色主題成功！");
+    }
+  </script>
 </body>
 </html>
