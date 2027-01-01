@@ -1,1 +1,64 @@
+[
+  {
+    "id": "mock-01",
+    "title": "術科模擬試卷（第一回）",
+    "duration": 120,
+    "totalPoints": 20,
+    "questions": [
+      {
+        "qNum": 1,
+        "points": 20,
+        "id": "mock-01-q1",
+        "type": "matching",
+        "cat": "配合題｜健康分級管理",
+        "q": "<div><strong>五、配合題：</strong>請依「健康分級」與「職醫判斷原則」，使用<strong>連連看</strong>或<strong>下拉選單</strong>完成配對。</div>",
+        "leftTitle": "健康分級",
+        "rightTitle": "職醫判斷原則",
+        "leftItems": [
+          {
+            "key": "1",
+            "label": "1. 第一級管理"
+          },
+          {
+            "key": "2",
+            "label": "2. 第二級管理"
+          },
+          {
+            "key": "3",
+            "label": "3. 第三級管理"
+          },
+          {
+            "key": "4",
+            "label": "4. 第四級管理"
+          }
+        ],
+        "rightOptions": [
+          {
+            "key": "A",
+            "label": "A. 異常，且與工作有關者"
+          },
+          {
+            "key": "B",
+            "label": "B. 異常，而無法確定此異常與工作之相關性，應進一步請職醫評估者"
+          },
+          {
+            "key": "C",
+            "label": "C. 異常，而與工作無關者"
+          },
+          {
+            "key": "D",
+            "label": "D. 無異常者"
+          }
+        ],
+        "answer": {
+          "1": "D",
+          "2": "C",
+          "3": "B",
+          "4": "A"
+        },
+        "explanation": "<div>依勞工健康保護規則之特殊健康檢查健康管理分級：</div><div>1. 第一級管理 → <strong>D. 無異常者</strong></div><div>2. 第二級管理 → <strong>C. 異常，而與工作無關者</strong></div><div>3. 第三級管理 → <strong>B. 異常，而無法確定此異常與工作之相關性，應進一步請職醫評估者</strong></div><div>4. 第四級管理 → <strong>A. 異常，且與工作有關者</strong></div>"
+      }
+    ]
+  }
+]
 
