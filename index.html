@@ -800,9 +800,11 @@ function handleMockRightClick(rightKey) {
   if (!mockState || !mockState.selectedLeftKey) return;
   const q = mockState.exam.questions[mockState.idx];
   if (!mockState.answers[q.id]) mockState.answers[q.id] = {};
-  Object.keys(mockState.answers[q.id]).forEach(k => {
-    if (mockState.answers[q.id][k] === rightKey) delete mockState.answers[q.id][k];
-  });
+  if (!q.allowMultiple) {
+    Object.keys(mockState.answers[q.id]).forEach(k => {
+      if (mockState.answers[q.id][k] === rightKey) delete mockState.answers[q.id][k];
+    });
+  }
   mockState.answers[q.id][mockState.selectedLeftKey] = rightKey;
   mockState.selectedLeftKey = null;
   render();
