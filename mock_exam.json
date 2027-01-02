@@ -217,7 +217,7 @@
     "id": "mock-04",
     "title": "填充題",
     "duration": 120,
-    "totalPoints": 60,
+    "totalPoints": 50,
     "questions": [
       {
         "qNum": 1,
@@ -328,8 +328,8 @@
         "points": 10,
         "id": "mock-04-q5",
         "type": "fill",
-        "cat": "填充題｜長期夜間工作定義",
-        "q": "<div><strong>5. 填充題：</strong>長期夜間工作：指勞工於前 1 年度有下列情形之一者：<br>(1) 於午後【(1)】時至翌晨【(2)】時期間工作【(3)】小時以上之工作日數，達當月工作日數【(4)】分之 1，且累計達【(5)】個月以上。<br>(2) 於午後【(6)】時至翌晨【(7)】時期間工作之工作時數，累計達【(8)】小時以上。</div>",
+        "cat": "填充題｜長期夜間工作定義與健檢紀錄",
+        "q": "<div><strong>5. 填充題：</strong>長期夜間工作：指勞工於前 1 年度有下列情形之一者：<br>(1) 於午後【(1)】時至翌晨【(2)】時期間工作【(3)】小時以上之工作日數，達當月工作日數【(4)】分之 1，且累計達【(5)】個月以上。<br>(2) 於午後【(6)】時至翌晨【(7)】時期間工作之工作時數，累計達【(8)】小時以上。<br>(3) 長期夜間工作健康檢查紀錄應保存【(9)】年。</div>",
         "blanks": [
           {
             "key": "1",
@@ -411,21 +411,10 @@
               "700",
               "七百"
             ]
-          }
-        ],
-        "explanation": "<div>依勞動部「指定長期夜間工作之勞工為雇主應施行特定項目健康檢查之特定對象」公告：</div><div>(1) 午後 <strong>10</strong> 時至翌晨 <strong>6</strong> 時期間工作 <strong>3</strong> 小時以上之工作日數，達當月工作日數 <strong>2</strong> 分之 1，且累計達 <strong>6</strong> 個月以上。</div><div>(2) 午後 <strong>10</strong> 時至翌晨 <strong>6</strong> 時期間工作時數，累計達 <strong>700</strong> 小時以上。</div>"
-      },
-      {
-        "qNum": 6,
-        "points": 10,
-        "id": "mock-04-q6",
-        "type": "fill",
-        "cat": "填充題｜長期夜間工作健檢紀錄",
-        "q": "<div><strong>6. 填充題：</strong>長期夜間工作健康檢查紀錄應保存【(1)】年。</div>",
-        "blanks": [
+          },
           {
-            "key": "1",
-            "label": "第 (1) 格（健檢紀錄保存年限）",
+            "key": "9",
+            "label": "(3) 健檢紀錄保存年限",
             "unit": "年",
             "answer": "7",
             "accept": [
@@ -434,7 +423,7 @@
             ]
           }
         ],
-        "explanation": "<div>依勞工健康保護規則規定，長期夜間工作特定項目健康檢查紀錄應保存 <strong>7</strong> 年。</div>"
+        "explanation": "<div>依勞動部公告與勞工健康保護規則：</div><div>(1) 午後 <strong>10</strong> 時至翌晨 <strong>6</strong> 時期間工作 <strong>3</strong> 小時以上之工作日數，達當月工作日數 <strong>2</strong> 分之 1，且累計達 <strong>6</strong> 個月以上。</div><div>(2) 午後 <strong>10</strong> 時至翌晨 <strong>6</strong> 時期間工作時數，累計達 <strong>700</strong> 小時以上。</div><div>(3) 長期夜間工作健康檢查紀錄應保存 <strong>7</strong> 年。</div>"
       }
     ]
   },
