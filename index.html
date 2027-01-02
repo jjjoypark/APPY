@@ -589,13 +589,25 @@ function renderMockList(main) {
     return;
   }
 
+  const allMockTotal = mockExams.reduce((sum, ex) => sum + (ex.questions ? ex.questions.length : 0), 0);
+
   main.innerHTML = `
     <div class="flex items-center justify-between mb-4">
       <button onclick="goHome()" class="text-sm font-bold text-[#0F766E] dark:text-teal-400">← 返回首頁</button>
       <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">TRACK C 術科模擬測驗</span>
     </div>
+
+    <div class="card p-4 mb-4 border-2 border-indigo-500/60 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400">綜合模擬考</div>
+        <h3 class="font-extrabold text-sm sm:text-base mt-0.5">全部題型綜合抽題</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">目前共收錄 ${allMockTotal} 題｜可自選要做幾題</p>
+      </div>
+      <button onclick="openMockRangeModal(-1)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow shrink-0">選擇題數</button>
+    </div>
+
     <div class="text-xs text-slate-500 dark:text-slate-400 flex justify-between px-1 mb-3">
-      <span>請選擇模擬試卷</span>
+      <span>依題型個別練習（可選題數）</span>
       <span class="font-bold text-indigo-600 dark:text-indigo-400">連練看 / 配合 / 排序 / 填充 / 複選</span>
     </div>
     <div class="space-y-3">
@@ -605,24 +617,113 @@ function renderMockList(main) {
             <h3 class="font-extrabold text-sm sm:text-base">${exam.title}</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">共 ${exam.questions.length} 題（總分 ${exam.totalPoints} 分）｜限時 ${exam.duration} 分鐘</p>
           </div>
-          <button onclick="startMockExam(${idx})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow shrink-0">開始測驗</button>
+          <button onclick="openMockRangeModal(${idx})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow shrink-0">開始測驗</button>
         </div>
       `).join("")}
     </div>
   `;
 }
 
-function startMockExam(idx) {
-  const exam = mockExams[idx];
-  if (!exam || !exam.questions || !exam.questions.length) return;
+let currentMockExamMeta = null;
+
+function openMockRangeModal(idx) {
+  let title = "";
+  let duration = 120;
+  let pool = [];
+  if (idx === -1) {
+    title = "全部題型綜合模擬";
+    mockExams.forEach(ex => {
+      if (Array.isArray(ex.questions)) pool.push(...ex.questions);
+    });
+  } else {
+    const ex = mockExams[idx];
+    if (!ex || !ex.questions || !ex.questions.length) return;
+    title = ex.title;
+    duration = ex.duration || 120;
+    pool = [...ex.questions];
+  }
+
+  const total = pool.length;
+  currentMockExamMeta = { title, duration, pool };
+
+  document.getElementById("modeModalTitle").textContent = title;
+  document.getElementById("modeModalSub").textContent = `目前共收錄 ${total} 題，請選擇要做幾題或分段練習`;
+
+  let chunksHtml = "";
+  if (total > 10) {
+    for (let start = 0; start < total; start += 10) {
+      const end = Math.min(start + 10, total);
+      chunksHtml += `<button onclick="startMockSlice(${start}, ${end})" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/40">${start + 1}～${end} 題</button>`;
+    }
+  }
+
+  const quickNums = [3, 5, 10, 20].filter(n => n < total);
+  if (quickNums.length === 0 && total > 1) quickNums.push(1);
+
+  document.getElementById("modeModalBody").innerHTML = `
+    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+      <div class="text-xs font-extrabold">隨機亂數抽題</div>
+      ${quickNums.length ? `
+        <div class="grid grid-cols-${Math.min(quickNums.length, 4)} gap-2">
+          ${quickNums.map((n, i) => {
+            const bg = i === 0 ? "bg-[#0F766E]" : (i === 1 ? "bg-[#EA580C]" : "bg-indigo-600");
+            return `<button onclick="startMockRandom(${n})" class="py-2.5 rounded-xl ${bg} text-white text-xs font-bold">抽 ${n} 題</button>`;
+          }).join("")}
+        </div>
+      ` : ""}
+      <div class="flex items-center gap-2 pt-1">
+        <input type="number" id="mockCustomCount" min="1" max="${total}" value="${Math.min(5, total)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold outline-none focus:border-indigo-500" placeholder="輸入題數（1～${total}）" />
+        <button onclick="startMockCustomRandom()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-600 text-white text-xs font-bold shrink-0">自訂抽題</button>
+      </div>
+    </div>
+    ${chunksHtml ? `
+      <div>
+        <div class="text-xs font-extrabold mb-2">每 10 題分段練習</div>
+        <div class="grid grid-cols-2 gap-2">${chunksHtml}</div>
+      </div>
+    ` : ""}
+    <button onclick="startMockSlice(0, ${total})" class="w-full py-3 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm">一次練完全部（${total} 題）</button>
+  `;
+  openModal("modeModal");
+}
+
+function startMockCustomRandom() {
+  if (!currentMockExamMeta) return;
+  const total = currentMockExamMeta.pool.length;
+  const raw = parseInt(document.getElementById("mockCustomCount").value, 10);
+  if (isNaN(raw) || raw < 1) { showToast("請輸入有效題數"); return; }
+  startMockRandom(Math.min(raw, total));
+}
+
+function startMockRandom(n) {
+  if (!currentMockExamMeta) return;
+  closeModal("modeModal");
+  const { title, duration, pool } = currentMockExamMeta;
+  const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(n, pool.length));
+  startMockExamWithQuestions(`${title}（隨機 ${picked.length} 題）`, duration, picked);
+}
+
+function startMockSlice(start, end) {
+  if (!currentMockExamMeta) return;
+  closeModal("modeModal");
+  const { title, duration, pool } = currentMockExamMeta;
+  const picked = pool.slice(start, end);
+  const label = (start === 0 && end === pool.length) ? title : `${title}（${start + 1}-${end}）`;
+  startMockExamWithQuestions(label, duration, picked);
+}
+
+function startMockExamWithQuestions(title, duration, questions) {
+  if (!questions || !questions.length) return;
   stopMockTimer();
+  const totalPoints = questions.reduce((sum, q) => sum + (Number(q.points) || 10), 0);
+  const exam = { title, duration: duration || 120, totalPoints, questions };
   mockState = {
     exam,
     idx: 0,
     answers: {},
-    timeLeft: (exam.duration || 120) * 60,
+    timeLeft: exam.duration * 60,
     timerId: null,
-    matchingMode: exam.questions[0].defaultMode || "connect",
+    matchingMode: questions[0].defaultMode || "connect",
     selectedLeftKey: null,
     result: null
   };
