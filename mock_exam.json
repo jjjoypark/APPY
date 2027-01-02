@@ -476,7 +476,7 @@
             ]
           }
         ],
-        "explanation": "<div>依課本解答（註：解答頁第 1 題僅列 10、90、10 三數，第 1 格同時容錯 10 或 15，第 2 格補上法定 45 日）：</div><div>實施監測 <strong>10（或 15）</strong> 日前通報計畫；採樣或測定後 <strong>45</strong> 日內通報結果；<strong>90</strong> 日內完成暴露評估報告；保存 <strong>10</strong> 年。</div>"
+        "explanation": "<div>依勞工作業環境監測實施辦法規定：雇主應於實施監測 <strong>10（或 15）</strong> 日前通報監測計畫；採樣或測定後 <strong>45</strong> 日內將監測結果通報中央主管機關；採樣或測定後 <strong>90</strong> 日內完成暴露評估報告；監測結果及暴露評估報告應保存 <strong>10</strong> 年。</div>"
       },
       {
         "qNum": 7,
@@ -507,7 +507,7 @@
             ]
           }
         ],
-        "explanation": "<div>依課本解答：特別危害健康作業勞工人數在 <strong>100</strong> 人以上，或應實施化學性因子作業環境監測且勞工人數 <strong>300</strong> 人以上者，監測計畫應由監測評估小組研訂。</div>"
+        "explanation": "<div>依勞工作業環境監測實施辦法第 10 條之 2 規定：事業單位從事特別危害健康作業之勞工人數在 <strong>100</strong> 人以上，或應實施化學性因子作業環境監測且勞工人數 <strong>300</strong> 人以上者，監測計畫應由監測評估小組研訂之。</div>"
       },
       {
         "qNum": 8,
@@ -579,7 +579,7 @@
             ]
           }
         ],
-        "explanation": "<div>依課本解答：連續 <strong>2</strong> 年以上，整體暴露低於容許濃度 <strong>2</strong> 分之 1，且半數以上相似暴露族群低於 <strong>10</strong> 分之 1；有效期間最長 <strong>3</strong> 年；應於有效期間屆滿前 <strong>30</strong> 日至 <strong>90</strong> 日間申請展延。</div>"
+        "explanation": "<div>依勞工作業環境監測實施辦法第 12 條之 1 規定：連續 <strong>2</strong> 年以上，整體暴露評估結果低於容許濃度 <strong>2</strong> 分之 1，且半數以上相似暴露族群低於 <strong>10</strong> 分之 1；管理成效審查通過之有效期間最長為 <strong>3</strong> 年；期滿繼續辦理者，應於有效期間屆滿前 <strong>30</strong> 日至 <strong>90</strong> 日間申請展延。</div>"
       },
       {
         "qNum": 9,
@@ -642,7 +642,7 @@
             ]
           }
         ],
-        "explanation": "<div>依課本解答：受講習人應接受 <strong>3</strong> 小時講習（含 <strong>2</strong> 小時數位講習及 <strong>1</strong> 小時實體講習）。</div>"
+        "explanation": "<div>依職業安全衛生法第 46 條第 2 項及相關講習處分規定：受講習人應接受 <strong>3</strong> 小時講習（含 <strong>2</strong> 小時數位講習及 <strong>1</strong> 小時實體講習）。</div>"
       },
       {
         "qNum": 11,
