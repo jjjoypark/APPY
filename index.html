@@ -721,6 +721,7 @@ function startMockExamWithQuestions(title, duration, questions) {
     exam,
     idx: 0,
     answers: {},
+    graded: {},
     timeLeft: exam.duration * 60,
     timerId: null,
     matchingMode: questions[0].defaultMode || "connect",
@@ -892,9 +893,169 @@ function drawMockLines(boardId, svgId, q, pairs, prefixLeft, prefixRight) {
   });
 }
 
+function gradeSingleMockQuestion(q, idx) {
+  let earned = 0;
+  let reviewHtml = "";
+
+  if (q.type === "matching") {
+    const uObj = mockState.answers[q.id] || {};
+    const total = q.leftItems.length;
+    const perPts = q.points / total;
+    let okCnt = 0;
+    const optMap = {}; q.rightOptions.forEach(o => optMap[o.key] = o.label);
+    const rows = q.leftItems.map(it => {
+      const uKey = uObj[it.key] || "";
+      const cKey = q.answer[it.key];
+      const ok = (uKey === cKey);
+      if (ok) okCnt++;
+      return `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-0.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span>${it.label}</span>
+            <span class="${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${ok ? '✓ 正確' : '✗ 錯誤'}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">你的配對：<strong class="${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${uKey ? optMap[uKey] : '未作答'}</strong></div>
+          ${!ok ? `<div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">正確答案：${optMap[cKey]}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+    earned = Math.round(okCnt * perPts * 10) / 10;
+
+    reviewHtml = `
+      <div class="space-y-3">
+        <div class="flex justify-between items-center text-xs font-extrabold">
+          <span>第 ${idx+1} 題 [${q.cat}]</span>
+          <span class="${okCnt===total ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#EA580C]'}">+${earned} / ${q.points} 分（對 ${okCnt}/${total} 項）</span>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700/50 space-y-2">
+          <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">【正確連法圖示】</div>
+          <div id="rev-board-${idx}" class="relative flex justify-between items-stretch gap-7 py-1">
+            <svg id="rev-svg-${idx}" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+            <div class="w-[38%] flex flex-col gap-2 z-20">
+              <div class="text-center text-[10px] font-bold text-[#0F766E] dark:text-teal-300 bg-teal-100/70 dark:bg-teal-950/60 py-1 rounded">(${q.leftTitle||'左側'})</div>
+              ${q.leftItems.map((it, lIdx) => {
+                const color = MOCK_LINE_COLORS[lIdx % MOCK_LINE_COLORS.length];
+                return `<div id="rl-${idx}-${it.key}" class="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px] font-bold flex flex-col justify-center min-h-[46px]"><span>${it.label}</span><span class="text-[10px] font-mono" style="color:${color}">→ ${q.answer[it.key]}</span></div>`;
+              }).join("")}
+            </div>
+            <div class="w-[54%] flex flex-col gap-2 z-20">
+              <div class="text-center text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100/70 dark:bg-indigo-950/60 py-1 rounded">(${q.rightTitle||'右側'})</div>
+              ${q.rightOptions.map(opt => `<div id="rr-${idx}-${opt.key}" class="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[10px] leading-snug flex items-center min-h-[46px]"><span>${opt.label}</span></div>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="space-y-1.5">${rows}</div>
+        <div class="text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-700 leading-relaxed">
+          <div class="font-extrabold text-amber-600 dark:text-amber-400 mb-0.5">【解析】</div>${q.explanation}
+        </div>
+      </div>
+    `;
+  } else if (q.type === "ordering") {
+    const uArr = Array.isArray(mockState.answers[q.id]) ? mockState.answers[q.id] : q.items.map(it => it.key);
+    const map = {}; q.items.forEach(it => map[it.key] = it.label);
+    let okPos = 0;
+    const rows = q.answer.map((cKey, pos) => {
+      const uKey = uArr[pos] || "";
+      const ok = (uKey === cKey);
+      if (ok) okPos++;
+      return `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-0.5">
+          <div class="flex justify-between text-xs font-bold"><span>第 ${pos+1} 順位</span><span class="${ok?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400'}">${ok?'✓ 正確':'✗ 錯誤'}</span></div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">你的排列：<strong>${map[uKey]||'未排'}</strong></div>
+          ${!ok ? `<div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">正確順位：${map[cKey]}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+    earned = Math.round((okPos / q.answer.length) * q.points * 10) / 10;
+    reviewHtml = `
+      <div class="space-y-2.5">
+        <div class="flex justify-between text-xs font-extrabold"><span>第 ${idx+1} 題 [${q.cat}]</span><span class="${okPos===q.answer.length?'text-emerald-600 dark:text-emerald-400':'text-[#EA580C]'}">+${earned} / ${q.points} 分（對 ${okPos}/${q.answer.length} 位）</span></div>
+        <div class="space-y-1.5">${rows}</div>
+        <div class="text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-700 leading-relaxed"><div class="font-extrabold text-amber-600 dark:text-amber-400 mb-0.5">【解析】</div>${q.explanation}</div>
+      </div>
+    `;
+  } else if (q.type === "fill") {
+    const uObj = mockState.answers[q.id] || {};
+    let okCnt = 0;
+    const rows = q.blanks.map(b => {
+      const uVal = (uObj[b.key] || "").trim();
+      const accepted = Array.isArray(b.accept) ? b.accept.map(x => String(x).trim().toLowerCase()) : [String(b.answer).trim().toLowerCase()];
+      const ok = uVal !== "" && accepted.includes(uVal.toLowerCase());
+      if (ok) okCnt++;
+      return `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-0.5">
+          <div class="flex justify-between text-xs font-bold"><span>${b.label}</span><span class="${ok?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400'}">${ok?'✓ 正確':'✗ 錯誤'}</span></div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">你的作答：<strong>${uVal||'未作答'} ${uVal&&b.unit?b.unit:''}</strong></div>
+          ${!ok ? `<div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">正確答案：${b.answer} ${b.unit||''}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+    earned = Math.round((okCnt / q.blanks.length) * q.points * 10) / 10;
+    reviewHtml = `
+      <div class="space-y-2.5">
+        <div class="flex justify-between text-xs font-extrabold"><span>第 ${idx+1} 題 [${q.cat}]</span><span class="${okCnt===q.blanks.length?'text-emerald-600 dark:text-emerald-400':'text-[#EA580C]'}">+${earned} / ${q.points} 分（對 ${okCnt}/${q.blanks.length} 格）</span></div>
+        <div class="space-y-1.5">${rows}</div>
+        <div class="text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-700 leading-relaxed"><div class="font-extrabold text-amber-600 dark:text-amber-400 mb-0.5">【解析】</div>${q.explanation}</div>
+      </div>
+    `;
+  } else if (q.type === "multi") {
+    const uArr = Array.isArray(mockState.answers[q.id]) ? [...mockState.answers[q.id]].sort() : [];
+    const cArr = [...q.answer].sort();
+    const ok = uArr.length === cArr.length && uArr.every((v, i) => v === cArr[i]);
+    earned = ok ? q.points : 0;
+    const rows = q.options.map(o => {
+      const picked = uArr.includes(o.key), isAns = cArr.includes(o.key);
+      let badge = "";
+      if (picked && isAns) badge = '<span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ 選對</span>';
+      else if (picked && !isAns) badge = '<span class="text-rose-600 dark:text-rose-400 font-bold">✗ 誤選</span>';
+      else if (!picked && isAns) badge = '<span class="text-amber-600 dark:text-amber-400 font-bold">! 漏選</span>';
+      return `<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border ${isAns?'border-emerald-400/60':'border-slate-200 dark:border-slate-700'} flex justify-between gap-2 text-[11px]"><span>${o.label}</span><span class="shrink-0">${badge}</span></div>`;
+    }).join("");
+    reviewHtml = `
+      <div class="space-y-2.5">
+        <div class="flex justify-between text-xs font-extrabold"><span>第 ${idx+1} 題 [${q.cat}]</span><span class="${ok?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400'}">${ok ? `+${q.points} 分（全對）` : '0 分（複選須全對）'}</span></div>
+        <div class="text-[11px] flex justify-between p-2 rounded-lg bg-slate-100 dark:bg-slate-800"><span>你的勾選：<strong>${uArr.length?uArr.join('、'):'未作答'}</strong></span><span>正確答案：<strong class="text-emerald-600 dark:text-emerald-400">${cArr.join('、')}</strong></span></div>
+        <div class="space-y-1">${rows}</div>
+        <div class="text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-700 leading-relaxed"><div class="font-extrabold text-amber-600 dark:text-amber-400 mb-0.5">【解析】</div>${q.explanation}</div>
+      </div>
+    `;
+  } else {
+    const raw = mockState.answers[q.id] || "";
+    let ok = false;
+    if (typeof q.answer === "number") {
+      const uNum = parseFloat(raw);
+      ok = !isNaN(uNum) && Math.abs(uNum - q.answer) <= (q.tolerance ?? 0.1);
+    } else {
+      ok = raw.trim() === String(q.answer).trim();
+    }
+    earned = ok ? q.points : 0;
+    reviewHtml = `
+      <div class="space-y-2">
+        <div class="flex justify-between text-xs font-extrabold"><span>第 ${idx+1} 題 [${q.cat}]</span><span class="${ok?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400'}">${ok?`+${q.points} 分`:'0 分'}</span></div>
+        <div class="text-xs flex justify-between p-2 rounded-lg bg-slate-100 dark:bg-slate-800"><span>你的作答：<strong>${raw||'未答'}</strong></span><span>正解：<strong class="text-emerald-600 dark:text-emerald-400">${q.answer} ${q.unit||''}</strong></span></div>
+        <div class="text-xs text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200 dark:border-slate-700 leading-relaxed"><strong>解析：</strong>${q.explanation}</div>
+      </div>
+    `;
+  }
+
+  return { earned, isFull: earned >= q.points, reviewHtml };
+}
+
+function submitCurrentMockQ() {
+  if (!mockState) return;
+  saveCurrentMockAnswer();
+  const idx = mockState.idx;
+  const q = mockState.exam.questions[idx];
+  const res = gradeSingleMockQuestion(q, idx);
+  mockState.graded[q.id] = res;
+  beep(res.earned >= q.points * 0.6);
+  render();
+}
+
 function renderMockQuiz(main) {
   const { exam, idx } = mockState;
   const q = exam.questions[idx];
+  const graded = mockState.graded[q.id] || null;
   const m = Math.floor(mockState.timeLeft / 60);
   const s = String(mockState.timeLeft % 60).padStart(2, "0");
 
@@ -907,7 +1068,7 @@ function renderMockQuiz(main) {
           <button onclick="setMockMatchingMode('connect')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition ${mockState.matchingMode==='connect' ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'}">🔗 連連看模式</button>
           <button onclick="setMockMatchingMode('dropdown')" class="flex-1 py-1.5 rounded-lg text-xs font-extrabold transition ${mockState.matchingMode==='dropdown' ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'}">🔽 下拉選單模式</button>
         </div>
-        <button onclick="clearMockMatching()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">清除重連</button>
+        ${!graded ? `<button onclick="clearMockMatching()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">清除重連</button>` : ""}
       </div>
     `;
     if (mockState.matchingMode === "connect") {
@@ -920,14 +1081,14 @@ function renderMockQuiz(main) {
           <div class="w-[39%] flex flex-col gap-2.5 z-20">
             <div class="text-center text-[11px] font-extrabold text-[#0F766E] dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800/50 py-1.5 rounded-lg">(${q.leftTitle})</div>
             ${q.leftItems.map((it, i) => {
-              const isSel = mockState.selectedLeftKey === it.key;
+              const isSel = !graded && mockState.selectedLeftKey === it.key;
               const paired = saved[it.key];
               const color = MOCK_LINE_COLORS[i % MOCK_LINE_COLORS.length];
               const cls = isSel
                 ? "border-indigo-500 ring-2 ring-indigo-400/40 bg-indigo-50 dark:bg-indigo-950/60"
                 : (paired ? "border-[#0F766E] dark:border-teal-500/70 bg-white dark:bg-slate-800/80" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60");
               return `
-                <button id="ml-${it.key}" onclick="handleMockLeftClick('${it.key}')" class="w-full text-left p-2.5 rounded-xl border-2 text-xs font-bold transition flex flex-col justify-center min-h-[56px] ${cls}">
+                <button id="ml-${it.key}" ${graded?'disabled':''} onclick="handleMockLeftClick('${it.key}')" class="w-full text-left p-2.5 rounded-xl border-2 text-xs font-bold transition flex flex-col justify-center min-h-[56px] ${cls}">
                   <span>${it.label}</span>
                   ${paired ? `<span class="text-[10px] mt-1 font-mono font-extrabold" style="color:${color}">已連 → ${paired}</span>` : `<span class="text-[10px] mt-1 text-slate-400">點擊連線</span>`}
                 </button>
@@ -942,7 +1103,7 @@ function renderMockQuiz(main) {
                 ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/50"
                 : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60";
               return `
-                <button id="mr-${opt.key}" onclick="handleMockRightClick('${opt.key}')" class="w-full text-left p-2.5 rounded-xl border-2 text-[11px] leading-snug font-medium transition flex items-center min-h-[56px] ${cls}">
+                <button id="mr-${opt.key}" ${graded?'disabled':''} onclick="handleMockRightClick('${opt.key}')" class="w-full text-left p-2.5 rounded-xl border-2 text-[11px] leading-snug font-medium transition flex items-center min-h-[56px] ${cls}">
                   <span>${opt.label}</span>
                 </button>
               `;
@@ -963,7 +1124,7 @@ function renderMockQuiz(main) {
             return `
               <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 space-y-1.5">
                 <div class="text-xs font-bold">${it.label}</div>
-                <select id="mock-match-${it.key}" onchange="saveCurrentMockAnswer()" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold">
+                <select id="mock-match-${it.key}" ${graded?'disabled':''} onchange="saveCurrentMockAnswer()" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold disabled:opacity-60">
                   <option value="">-- 請拉選對應選項 --</option>
                   ${q.rightOptions.map(opt => `<option value="${opt.key}" ${cur===opt.key?'selected':''}>${opt.label}</option>`).join("")}
                 </select>
@@ -980,7 +1141,7 @@ function renderMockQuiz(main) {
     bodyHtml += `
       <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/50 mb-3">
         <span class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">💡 點擊右側 ▲ / ▼ 調整順序（第 1 順位在最上方）</span>
-        <button onclick="resetMockOrder()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 shrink-0">重設順序</button>
+        ${!graded ? `<button onclick="resetMockOrder()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 shrink-0">重設順序</button>` : ""}
       </div>
       <div class="space-y-2">
         ${arr.map((k, i) => `
@@ -990,8 +1151,8 @@ function renderMockQuiz(main) {
               <span class="text-xs font-bold leading-snug">${map[k] || k}</span>
             </div>
             <div class="flex flex-col gap-1 shrink-0">
-              <button onclick="moveMockOrder(${i},-1)" ${i===0?'disabled':''} class="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white disabled:opacity-30 text-[10px] font-bold">▲</button>
-              <button onclick="moveMockOrder(${i},1)" ${i===arr.length-1?'disabled':''} class="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white disabled:opacity-30 text-[10px] font-bold">▼</button>
+              <button onclick="moveMockOrder(${i},-1)" ${graded||i===0?'disabled':''} class="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white disabled:opacity-30 text-[10px] font-bold">▲</button>
+              <button onclick="moveMockOrder(${i},1)" ${graded||i===arr.length-1?'disabled':''} class="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white disabled:opacity-30 text-[10px] font-bold">▼</button>
             </div>
           </div>
         `).join("")}
@@ -1006,7 +1167,7 @@ function renderMockQuiz(main) {
           <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 space-y-1.5">
             <label class="text-xs font-bold block">${b.label}</label>
             <div class="flex items-center gap-2">
-              <input type="text" id="mock-fill-${b.key}" value="${saved[b.key]||''}" oninput="saveCurrentMockAnswer()" placeholder="請輸入答案" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold outline-none focus:border-indigo-500" />
+              <input type="text" id="mock-fill-${b.key}" ${graded?'disabled':''} value="${saved[b.key]||''}" oninput="saveCurrentMockAnswer()" placeholder="請輸入答案" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold outline-none focus:border-indigo-500 disabled:opacity-60" />
               ${b.unit ? `<span class="text-xs font-bold text-slate-500 whitespace-nowrap">${b.unit}</span>` : ""}
             </div>
           </div>
@@ -1023,7 +1184,7 @@ function renderMockQuiz(main) {
         ${q.options.map(opt => {
           const checked = arr.includes(opt.key);
           return `
-            <button onclick="toggleMockMulti('${opt.key}')" class="w-full text-left p-3 rounded-xl border-2 transition flex items-start gap-2.5 ${checked ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50'}">
+            <button ${graded?'disabled':''} onclick="toggleMockMulti('${opt.key}')" class="w-full text-left p-3 rounded-xl border-2 transition flex items-start gap-2.5 ${checked ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50'}">
               <span class="w-5 h-5 mt-0.5 rounded flex items-center justify-center text-xs font-black shrink-0 border ${checked ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-400 text-transparent'}">✓</span>
               <span class="text-xs font-semibold leading-relaxed">${opt.label}</span>
             </button>
@@ -1035,7 +1196,7 @@ function renderMockQuiz(main) {
     const val = mockState.answers[q.id] || "";
     bodyHtml += `
       <div class="relative">
-        <input type="text" id="mockAnsInput" value="${val}" oninput="saveCurrentMockAnswer()" placeholder="請輸入答案${q.unit ? '（'+q.unit+'）' : ''}" class="w-full px-4 py-3 text-base font-bold rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 outline-none focus:border-indigo-500" />
+        <input type="text" id="mockAnsInput" ${graded?'disabled':''} value="${val}" oninput="saveCurrentMockAnswer()" placeholder="請輸入答案${q.unit ? '（'+q.unit+'）' : ''}" class="w-full px-4 py-3 text-base font-bold rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 outline-none focus:border-indigo-500 disabled:opacity-60" />
         ${q.unit ? `<span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">${q.unit}</span>` : ""}
       </div>
     `;
@@ -1063,190 +1224,83 @@ function renderMockQuiz(main) {
 
       ${bodyHtml}
 
+      ${graded ? `
+        <div class="mt-4 pt-4 border-t-2 border-dashed border-slate-200 dark:border-slate-700">
+          ${graded.reviewHtml}
+        </div>
+      ` : ""}
+
       ${exam.questions.length > 1 ? `
         <div class="flex flex-wrap gap-1.5 mt-4 pt-3 border-t border-slate-200 dark:border-slate-700">
-          ${exam.questions.map((mq, i) => `
-            <button onclick="goMockQ(${i})" class="min-w-[36px] py-1.5 px-2.5 rounded-lg text-xs font-bold border ${i===idx ? 'bg-indigo-600 text-white border-indigo-600' : (hasMockAnswered(mq) ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700' : 'border-slate-300 dark:border-slate-700')}">${i+1}</button>
-          `).join("")}
+          ${exam.questions.map((mq, i) => {
+            const g = mockState.graded[mq.id];
+            let btnCls = "border-slate-300 dark:border-slate-700";
+            if (i === idx) btnCls = "bg-indigo-600 text-white border-indigo-600";
+            else if (g) btnCls = g.isFull ? "bg-emerald-500 text-white border-emerald-500" : "bg-amber-500 text-white border-amber-500";
+            else if (hasMockAnswered(mq)) btnCls = "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700";
+            return `<button onclick="goMockQ(${i})" class="min-w-[36px] py-1.5 px-2.5 rounded-lg text-xs font-bold border ${btnCls}">${i+1}</button>`;
+          }).join("")}
         </div>
       ` : ""}
     </div>
 
     <div class="grid grid-cols-3 gap-2">
       <button onclick="prevMockQ()" ${idx===0?'disabled':''} class="py-3 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-xs disabled:opacity-40">← 上一題</button>
-      <button onclick="submitMockExam(false)" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow">交卷評分</button>
-      <button onclick="nextMockQ()" ${idx===exam.questions.length-1?'disabled':''} class="py-3 rounded-xl bg-[#0F766E] text-white font-bold text-xs shadow disabled:opacity-40">下一題 →</button>
+      ${graded
+        ? `<button onclick="submitMockExam(false)" class="py-3 rounded-xl bg-sky-700 dark:bg-sky-900/80 text-white font-extrabold text-xs shadow">結算總分</button>`
+        : `<button onclick="submitCurrentMockQ()" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow">確認交題</button>`
+      }
+      <button onclick="${idx===exam.questions.length-1 ? 'submitMockExam(false)' : 'nextMockQ()'}" class="py-3 rounded-xl bg-[#0F766E] text-white font-bold text-xs shadow">${idx===exam.questions.length-1 ? '完成交卷' : '下一題 →'}</button>
     </div>
   `;
 
-  if (q.type === "matching" && mockState.matchingMode === "connect") {
-    requestAnimationFrame(() => drawMockLines("mockBoard", "mockSvg", q, mockState.answers[q.id] || {}, "ml-", "mr-"));
+  if (q.type === "matching") {
+    requestAnimationFrame(() => {
+      if (mockState.matchingMode === "connect") {
+        drawMockLines("mockBoard", "mockSvg", q, mockState.answers[q.id] || {}, "ml-", "mr-");
+      }
+      if (graded) {
+        drawMockLines(`rev-board-${idx}`, `rev-svg-${idx}`, q, q.answer, `rl-${idx}-`, `rr-${idx}-`);
+      }
+    });
   }
 }
 
 function submitMockExam(isAuto) {
   if (!mockState) return;
   saveCurrentMockAnswer();
-  if (!isAuto && !confirm("確定要交卷評分嗎？")) return;
+  if (!isAuto && !confirm("確定要結算本次模擬測驗成績嗎？")) return;
   stopMockTimer();
 
   const exam = mockState.exam;
   let score = 0;
+  let answeredCount = 0;
   const reviews = [];
 
   exam.questions.forEach((q, idx) => {
-    if (q.type === "matching") {
-      const uObj = mockState.answers[q.id] || {};
-      const total = q.leftItems.length;
-      const perPts = q.points / total;
-      let okCnt = 0;
-      const optMap = {}; q.rightOptions.forEach(o => optMap[o.key] = o.label);
-      const rows = q.leftItems.map(it => {
-        const uKey = uObj[it.key] || "";
-        const cKey = q.answer[it.key];
-        const ok = (uKey === cKey);
-        if (ok) okCnt++;
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-0.5">
-            <div class="flex justify-between text-xs font-bold">
-              <span>${it.label}</span>
-              <span class="${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${ok ? '✓ 正確' : '✗ 錯誤'}</span>
-            </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">你的配對：<strong class="${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${uKey ? optMap[uKey] : '未作答'}</strong></div>
-            ${!ok ? `<div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">正確答案：${optMap[cKey]}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-      const earned = Math.round(okCnt * perPts * 10) / 10;
-      score += earned;
-
-      reviews.push(`
-        <div class="card p-4 space-y-3">
-          <div class="flex justify-between items-center text-xs font-extrabold">
-            <span>第 ${idx+1} 題 [${q.cat}]</span>
-            <span class="${okCnt===total ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#EA580C]'}">+${earned} / ${q.points} 分（對 ${okCnt}/${total} 項）</span>
-          </div>
-          <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700/50 space-y-2">
-            <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">【正確連法圖示】</div>
-            <div id="rev-board-${idx}" class="relative flex justify-between items-stretch gap-7 py-1">
-              <svg id="rev-svg-${idx}" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
-              <div class="w-[38%] flex flex-col gap-2 z-20">
-                <div class="text-center text-[10px] font-bold text-[#0F766E] dark:text-teal-300 bg-teal-100/70 dark:bg-teal-950/60 py-1 rounded">(${q.leftTitle||'左側'})</div>
-                ${q.leftItems.map((it, lIdx) => {
-                  const color = MOCK_LINE_COLORS[lIdx % MOCK_LINE_COLORS.length];
-                  return `<div id="rl-${idx}-${it.key}" class="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px] font-bold flex flex-col justify-center min-h-[46px]"><span>${it.label}</span><span class="text-[10px] font-mono" style="color:${color}">→ ${q.answer[it.key]}</span></div>`;
-                }).join("")}
-              </div>
-              <div class="w-[54%] flex flex-col gap-2 z-20">
-                <div class="text-center text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100/70 dark:bg-indigo-950/60 py-1 rounded">(${q.rightTitle||'右側'})</div>
-                ${q.rightOptions.map(opt => `<div id="rr-${idx}-${opt.key}" class="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[10px] leading-snug flex items-center min-h-[46px]"><span>${opt.label}</span></div>`).join("")}
-              </div>
-            </div>
-          </div>
-          <div class="space-y-1.5">${rows}</div>
-          <div class="text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-700 leading-relaxed">
-            <div class="font-extrabold text-amber-600 dark:text-amber-400 mb-0.5">【解析】</div>${q.explanation}
-          </div>
-        </div>
-      `);
-    } else if (q.type === "ordering") {
-      const uArr = Array.isArray(mockState.answers[q.id]) ? mockState.answers[q.id] : q.items.map(it => it.key);
-      const map = {}; q.items.forEach(it => map[it.key] = it.label);
-      let okPos = 0;
-      const rows = q.answer.map((cKey, pos) => {
-        const uKey = uArr[pos] || "";
-        const ok = (uKey === cKey);
-        if (ok) okPos++;
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-0.5">
-            <div class="flex justify-between text-xs font-bold"><span>第 ${pos+1} 順位</span><span class="${ok?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400'}">${ok?'✓ 正確':'✗ 錯誤'}</span></div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">你的排列：<strong>${map[uKey]||'未排'}</strong></div>
-            ${!ok ? `<div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">正確順位：${map[cKey]}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-      const earned = Math.round((okPos / q.answer.length) * q.points * 10) / 10;
-      score += earned;
-      reviews.push(`
-        <div class="card p-4 space-y-2.5">
-          <div class="flex justify-between text-xs font-extrabold"><span>第 ${idx+1} 題 [${q.cat}]</span><span class="${okPos===q.answer.length?'text-emerald-600 dark:text-emerald-400':'text-[#EA580C]'}">+${earned} / ${q.points} 分（對 ${okPos}/${q.answer.length} 位）</span></div>
-          <div class="space-y-1.5">${rows}</div>
-          <div class="text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-700 leading-relaxed"><div class="font-extrabold text-amber-600 dark:text-amber-400 mb-0.5">【解析】</div>${q.explanation}</div>
-        </div>
-      `);
-    } else if (q.type === "fill") {
-      const uObj = mockState.answers[q.id] || {};
-      let okCnt = 0;
-      const rows = q.blanks.map(b => {
-        const uVal = (uObj[b.key] || "").trim();
-        const accepted = Array.isArray(b.accept) ? b.accept.map(x => String(x).trim().toLowerCase()) : [String(b.answer).trim().toLowerCase()];
-        const ok = uVal !== "" && accepted.includes(uVal.toLowerCase());
-        if (ok) okCnt++;
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-0.5">
-            <div class="flex justify-between text-xs font-bold"><span>${b.label}</span><span class="${ok?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400'}">${ok?'✓ 正確':'✗ 錯誤'}</span></div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">你的作答：<strong>${uVal||'未作答'} ${uVal&&b.unit?b.unit:''}</strong></div>
-            ${!ok ? `<div class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">正確答案：${b.answer} ${b.unit||''}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-      const earned = Math.round((okCnt / q.blanks.length) * q.points * 10) / 10;
-      score += earned;
-      reviews.push(`
-        <div class="card p-4 space-y-2.5">
-          <div class="flex justify-between text-xs font-extrabold"><span>第 ${idx+1} 題 [${q.cat}]</span><span class="${okCnt===q.blanks.length?'text-emerald-600 dark:text-emerald-400':'text-[#EA580C]'}">+${earned} / ${q.points} 分（對 ${okCnt}/${q.blanks.length} 格）</span></div>
-          <div class="space-y-1.5">${rows}</div>
-          <div class="text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-700 leading-relaxed"><div class="font-extrabold text-amber-600 dark:text-amber-400 mb-0.5">【解析】</div>${q.explanation}</div>
-        </div>
-      `);
-    } else if (q.type === "multi") {
-      const uArr = Array.isArray(mockState.answers[q.id]) ? [...mockState.answers[q.id]].sort() : [];
-      const cArr = [...q.answer].sort();
-      const ok = uArr.length === cArr.length && uArr.every((v, i) => v === cArr[i]);
-      if (ok) score += q.points;
-      const rows = q.options.map(o => {
-        const picked = uArr.includes(o.key), isAns = cArr.includes(o.key);
-        let badge = "";
-        if (picked && isAns) badge = '<span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ 選對</span>';
-        else if (picked && !isAns) badge = '<span class="text-rose-600 dark:text-rose-400 font-bold">✗ 誤選</span>';
-        else if (!picked && isAns) badge = '<span class="text-amber-600 dark:text-amber-400 font-bold">! 漏選</span>';
-        return `<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border ${isAns?'border-emerald-400/60':'border-slate-200 dark:border-slate-700'} flex justify-between gap-2 text-[11px]"><span>${o.label}</span><span class="shrink-0">${badge}</span></div>`;
-      }).join("");
-      reviews.push(`
-        <div class="card p-4 space-y-2.5">
-          <div class="flex justify-between text-xs font-extrabold"><span>第 ${idx+1} 題 [${q.cat}]</span><span class="${ok?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400'}">${ok ? `+${q.points} 分（全對）` : '0 分（複選須全對）'}</span></div>
-          <div class="text-[11px] flex justify-between p-2 rounded-lg bg-slate-100 dark:bg-slate-800"><span>你的勾選：<strong>${uArr.length?uArr.join('、'):'未作答'}</strong></span><span>正確答案：<strong class="text-emerald-600 dark:text-emerald-400">${cArr.join('、')}</strong></span></div>
-          <div class="space-y-1">${rows}</div>
-          <div class="text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-700 leading-relaxed"><div class="font-extrabold text-amber-600 dark:text-amber-400 mb-0.5">【解析】</div>${q.explanation}</div>
-        </div>
-      `);
-    } else {
-      const raw = mockState.answers[q.id] || "";
-      let ok = false;
-      if (typeof q.answer === "number") {
-        const uNum = parseFloat(raw);
-        ok = !isNaN(uNum) && Math.abs(uNum - q.answer) <= (q.tolerance ?? 0.1);
-      } else {
-        ok = raw.trim() === String(q.answer).trim();
-      }
-      if (ok) score += q.points;
-      reviews.push(`
-        <div class="card p-4 space-y-2">
-          <div class="flex justify-between text-xs font-extrabold"><span>第 ${idx+1} 題 [${q.cat}]</span><span class="${ok?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400'}">${ok?`+${q.points} 分`:'0 分'}</span></div>
-          <div class="text-xs flex justify-between p-2 rounded-lg bg-slate-100 dark:bg-slate-800"><span>你的作答：<strong>${raw||'未答'}</strong></span><span>正解：<strong class="text-emerald-600 dark:text-emerald-400">${q.answer} ${q.unit||''}</strong></span></div>
-          <div class="text-xs text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200 dark:border-slate-700 leading-relaxed"><strong>解析：</strong>${q.explanation}</div>
-        </div>
-      `);
+    const alreadyGraded = mockState.graded[q.id];
+    const hasAns = hasMockAnswered(q);
+    if (alreadyGraded || hasAns) {
+      const res = alreadyGraded || gradeSingleMockQuestion(q, idx);
+      mockState.graded[q.id] = res;
+      score += res.earned;
+      answeredCount++;
+      reviews.push(`<div class="card p-4">${res.reviewHtml}</div>`);
     }
   });
 
+  score = Math.round(score * 10) / 10;
   const usedSec = ((exam.duration || 120) * 60) - mockState.timeLeft;
   mockState.result = {
     score,
+    answeredCount,
+    totalCount: exam.questions.length,
     totalPoints: exam.totalPoints,
     usedM: Math.floor(usedSec / 60),
     usedS: usedSec % 60,
-    reviewsHtml: reviews.join("")
+    reviewsHtml: reviews.length
+      ? reviews.join("")
+      : `<div class="card p-5 text-center text-xs text-slate-500 dark:text-slate-400">本次尚未作答任何題目。</div>`
   };
   view = "mockResult";
   beep(score >= exam.totalPoints * 0.6);
@@ -1264,10 +1318,10 @@ function renderMockResult(main) {
       <div class="inline-block px-6 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
         <div class="text-xs text-slate-500">得分 / 總分</div>
         <div class="text-3xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5">${result.score} / ${result.totalPoints} 分</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">耗時：${result.usedM} 分 ${result.usedS} 秒</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">已作答 ${result.answeredCount} / ${result.totalCount} 題｜耗時：${result.usedM} 分 ${result.usedS} 秒</div>
       </div>
       <div class="text-sm font-extrabold ${pass ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-        ${pass ? '🎉 表現優異！已達 60% 及格標準！' : '💪 繼續加油！可參考下方解析與圖示再練習一次。'}
+        ${pass ? '🎉 表現優異！已達 60% 及格標準！' : '💪 繼續加油！下方僅列出本次有作答的題目解析。'}
       </div>
     </div>
     <div class="space-y-3 mb-5">${result.reviewsHtml}</div>
@@ -1275,7 +1329,9 @@ function renderMockResult(main) {
   `;
   requestAnimationFrame(() => {
     exam.questions.forEach((q, idx) => {
-      if (q.type === "matching") drawMockLines(`rev-board-${idx}`, `rev-svg-${idx}`, q, q.answer, `rl-${idx}-`, `rr-${idx}-`);
+      if (q.type === "matching" && mockState.graded[q.id]) {
+        drawMockLines(`rev-board-${idx}`, `rev-svg-${idx}`, q, q.answer, `rl-${idx}-`, `rr-${idx}-`);
+      }
     });
   });
 }
@@ -1283,12 +1339,19 @@ function renderMockResult(main) {
 window.addEventListener("resize", () => {
   if (view === "mockQuiz" && mockState) {
     const q = mockState.exam.questions[mockState.idx];
-    if (q && q.type === "matching" && mockState.matchingMode === "connect") {
-      drawMockLines("mockBoard", "mockSvg", q, mockState.answers[q.id] || {}, "ml-", "mr-");
+    if (q && q.type === "matching") {
+      if (mockState.matchingMode === "connect") {
+        drawMockLines("mockBoard", "mockSvg", q, mockState.answers[q.id] || {}, "ml-", "mr-");
+      }
+      if (mockState.graded[q.id]) {
+        drawMockLines(`rev-board-${mockState.idx}`, `rev-svg-${mockState.idx}`, q, q.answer, `rl-${mockState.idx}-`, `rr-${mockState.idx}-`);
+      }
     }
   } else if (view === "mockResult" && mockState) {
     mockState.exam.questions.forEach((q, idx) => {
-      if (q.type === "matching") drawMockLines(`rev-board-${idx}`, `rev-svg-${idx}`, q, q.answer, `rl-${idx}-`, `rr-${idx}-`);
+      if (q.type === "matching" && mockState.graded[q.id]) {
+        drawMockLines(`rev-board-${idx}`, `rev-svg-${idx}`, q, q.answer, `rl-${idx}-`, `rr-${idx}-`);
+      }
     });
   }
 });
