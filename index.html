@@ -104,10 +104,10 @@
 
 <!-- Bottom Quiz Bar -->
 <div id="quizFooter" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0B1211]/95 backdrop-blur border-t border-slate-200 dark:border-[#233834]">
-  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3 flex items-center gap-2">
-    <button onclick="prevQ()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-sm">← 上一題</button>
-    <button id="midActionBtn" onclick="handleMidAction()" class="flex-1 py-2.5 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm shadow">確認作答（鎖定）</button>
-    <button onclick="nextQ()" class="px-4 py-2.5 rounded-xl bg-[#EA580C] text-white font-bold text-sm shadow">下一題 →</button>
+  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3 grid grid-cols-3 gap-2">
+    <button id="prevActionBtn" onclick="prevQ()" class="py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 font-bold text-sm disabled:opacity-40">← 上一題</button>
+    <button id="midActionBtn" onclick="handleMidAction()" class="py-2.5 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm shadow">交卷結算</button>
+    <button id="nextActionBtn" onclick="nextQ()" class="py-2.5 rounded-xl bg-[#EA580C] text-white font-bold text-sm shadow">下一題 →</button>
   </div>
 </div>
 
@@ -123,6 +123,26 @@
     </div>
     <div id="modeModalBody" class="space-y-2.5"></div>
     <button onclick="closeModal('modeModal')" class="w-full mt-3 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">取消返回</button>
+  </div>
+</div>
+
+<!-- Question Navigator Modal (☰ 題號) -->
+<div id="qNavModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('qNavModal')">
+  <div class="w-full max-w-md bg-white dark:bg-[#13201E] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-[#233834] max-h-[82vh] flex flex-col">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div>
+        <h3 class="text-base font-black">☰ 題號快速跳轉</h3>
+        <p id="qNavStats" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+      </div>
+      <button onclick="closeModal('qNavModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-sm flex items-center justify-center">×</button>
+    </div>
+    <div class="flex items-center gap-3 text-[11px] font-bold mb-3">
+      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>答對</span>
+      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>答錯</span>
+      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600 inline-block"></span>未答</span>
+    </div>
+    <div id="qNavGrid" class="grid grid-cols-5 gap-2 overflow-y-auto pr-1 pb-2"></div>
+    <button onclick="closeModal('qNavModal')" class="w-full mt-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">關閉</button>
   </div>
 </div>
 
@@ -302,10 +322,32 @@ function goMock() { stopMockTimer(); session = null; view = "mockList"; render()
 function startQuiz(title, items) {
   if (!items || !items.length) { showToast("目前沒有符合條件的題目"); return; }
   stopMockTimer();
-  session = { title, items, idx: 0, picked: [], lastInput: "", locked: false, lastOk: false };
+  const totalWeight = items.reduce((sum, it) => sum + (it.multi ? 2 : 1), 0);
+  session = {
+    title,
+    items,
+    idx: 0,
+    answers: {},
+    totalWeight: totalWeight || items.length,
+    isCalc: items[0]?.group === "calc",
+    result: null
+  };
   view = "quiz";
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function getQState(i) {
+  if (!session.answers[i]) {
+    session.answers[i] = { picked: [], lastInput: "", locked: false, ok: false };
+  }
+  return session.answers[i];
+}
+
+function getQuestionPts(q) {
+  if (!session) return 1;
+  const w = q.multi ? 2 : 1;
+  return Math.round((w / session.totalWeight) * 1000) / 10;
 }
 
 function render() {
@@ -320,6 +362,7 @@ function render() {
     if (view === "home") renderHome(main);
     else if (view === "acad") renderAcadDashboard(main);
     else if (view === "prac") renderPracCats(main);
+    else if (view === "quizResult" && session) renderQuizResult(main);
     else if (view === "mockList") renderMockList(main);
     else if (view === "mockQuiz") renderMockQuiz(main);
     else if (view === "mockResult") renderMockResult(main);
@@ -1150,34 +1193,66 @@ window.addEventListener("resize", () => {
 });
 
 // ========== TRACK A & B QUIZ ==========
+function openQNavModal() {
+  if (!session) return;
+  let okCnt = 0, badCnt = 0, doneCnt = 0;
+  session.items.forEach((_, i) => {
+    const a = session.answers[i];
+    if (a && a.locked) {
+      doneCnt++;
+      if (a.ok) okCnt++; else badCnt++;
+    }
+  });
+  document.getElementById("qNavStats").textContent = `已作答 ${doneCnt} / ${session.items.length} 題｜答對 ${okCnt}｜答錯 ${badCnt}`;
+  document.getElementById("qNavGrid").innerHTML = session.items.map((_, i) => {
+    const a = session.answers[i];
+    let cls = "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700";
+    if (a && a.locked) {
+      cls = a.ok
+        ? "bg-emerald-500 text-white border-emerald-500"
+        : "bg-rose-500 text-white border-rose-500";
+    }
+    const ring = (i === session.idx) ? "ring-2 ring-amber-400 ring-offset-1 dark:ring-offset-[#13201E]" : "";
+    return `<button onclick="jumpTo(${i}); closeModal('qNavModal');" class="py-2 rounded-xl border text-xs font-extrabold transition ${cls} ${ring}">${i + 1}</button>`;
+  }).join("");
+  openModal("qNavModal");
+}
+
 function renderQuiz(main) {
   const q = session.items[session.idx];
+  const stQ = getQState(session.idx);
   const isFav = !!st.favs[q.id];
   const isWrongRec = st.records[q.id] && !st.records[q.id].correct;
-  const pts = q.multi ? 2 : 1;
+  const pts = getQuestionPts(q);
+  const isLast = (session.idx === session.items.length - 1);
+  const correctAnsText = (q.type === "mcq" && Array.isArray(q.ans))
+    ? q.ans.map(n => q.opts[n - 1] || ('①②③④'[n - 1] || n)).join("、")
+    : "";
 
   main.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <button onclick="${q.group==='calc' ? 'goPrac()' : 'goAcad()'}" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">← 返回</button>
-      <div class="flex items-center gap-1.5">
-        <select onchange="jumpTo(Number(this.value))" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold">
-          ${session.items.map((_, i) => `<option value="${i}" ${i===session.idx?'selected':''}>第 ${i+1} / ${session.items.length} 題</option>`).join("")}
-        </select>
-        <button onclick="st.fontScale=Math.min(1.4,+(st.fontScale+0.1).toFixed(2));save();render();" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold">A+</button>
-        <button onclick="st.fontScale=Math.max(0.85,+(st.fontScale-0.1).toFixed(2));save();render();" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold">A-</button>
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <button onclick="${q.group==='calc' ? 'goPrac()' : 'goAcad()'}" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold shrink-0">← 返回</button>
+      <div class="text-center min-w-0">
+        <div class="text-xs font-black truncate">${q.cat || session.title}</div>
+        <div class="text-[11px] font-extrabold text-[#EA580C]">第 ${session.idx + 1} / ${session.items.length} 題</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleFav('${q.id}')" title="收藏" class="w-8 h-8 rounded-full border text-sm font-bold flex items-center justify-center ${isFav ? 'bg-amber-100 dark:bg-amber-900/40 border-amber-400 text-amber-600 dark:text-amber-300' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${isFav ? '★' : '☆'}</button>
+        <button onclick="openQNavModal()" class="px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold">☰ 題號</button>
       </div>
     </div>
 
     <div class="card p-5">
-      <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">${q.cat}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">${q.cat} 第 ${session.idx + 1} 題</span>
           <span class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-200 text-xs font-bold">${q.type==='calc' ? '計算題' : (q.multi ? '複選題' : '單選題')}</span>
-          ${q.type==='mcq' ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-bold">${pts} 分</span>` : ""}
+          <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-bold">${pts} 分</span>
         </div>
-        <div class="flex items-center gap-1.5">
-          ${isWrongRec ? `<button onclick="delete st.records['${q.id}'];save();render();showToast('已移出錯題本');" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 text-emerald-700 dark:text-emerald-300 text-xs font-bold">✓ 移出錯題</button>` : ""}
-          <button onclick="toggleFav('${q.id}')" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${isFav ? 'bg-amber-100 dark:bg-amber-900/40 border-amber-400 text-amber-800 dark:text-amber-200' : 'border-slate-300 dark:border-slate-600'}">${isFav ? '★ 已收藏' : '☆ 收藏'}</button>
+        <div class="flex items-center gap-1">
+          ${isWrongRec ? `<button onclick="delete st.records['${q.id}'];save();render();showToast('已移出錯題本');" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">✓ 移出錯題</button>` : ""}
+          <button onclick="st.fontScale=Math.min(1.4,+(st.fontScale+0.1).toFixed(2));save();render();" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-bold">A+</button>
+          <button onclick="st.fontScale=Math.max(0.85,+(st.fontScale-0.1).toFixed(2));save();render();" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-bold">A-</button>
         </div>
       </div>
 
@@ -1189,7 +1264,7 @@ function renderQuiz(main) {
           <button onclick="openModal('canvasModal')" class="px-4 py-2 rounded-xl bg-orange-100 dark:bg-orange-900/40 text-[#EA580C] dark:text-orange-200 text-xs font-extrabold">✏️ 畫布</button>
         </div>
         <div class="relative">
-          <input type="number" step="any" id="calcAnsInput" value="${session.lastInput}" oninput="session.lastInput=this.value" ${session.locked ? 'disabled' : ''} placeholder="請輸入數值答案${q.unit ? '（' + q.unit + '）' : ''}" class="w-full px-4 py-3.5 text-lg font-bold rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-[#0F766E] outline-none" />
+          <input type="number" step="any" id="calcAnsInput" value="${stQ.lastInput}" oninput="getQState(session.idx).lastInput=this.value" ${stQ.locked ? 'disabled' : ''} placeholder="請輸入數值答案${q.unit ? '（' + q.unit + '）' : ''}" class="w-full px-4 py-3.5 text-lg font-bold rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-[#0F766E] outline-none" />
           ${q.unit ? `<span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">${q.unit}</span>` : ""}
         </div>
       ` : `
@@ -1198,82 +1273,208 @@ function renderQuiz(main) {
             const num = i + 1;
             let cls = "w-full text-left px-4 py-3.5 rounded-xl border-2 font-semibold transition flex items-center justify-between gap-2 ";
             let tag = "";
-            if (session.locked) {
+            if (stQ.locked) {
               if (q.ans.includes(num)) {
                 cls += "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200";
                 tag = `<span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-300 shrink-0">✓ 正解</span>`;
-              } else if (session.picked.includes(num)) {
+              } else if (stQ.picked.includes(num)) {
                 cls += "border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200";
-                tag = `<span class="text-xs font-extrabold text-rose-600 dark:text-rose-300 shrink-0">✗ 誤選</span>`;
+                tag = `<span class="text-xs font-extrabold text-rose-600 dark:text-rose-300 shrink-0">✗ 誤答</span>`;
               } else cls += "border-slate-200 dark:border-slate-700 opacity-60";
-            } else if (session.picked.includes(num)) cls += "border-[#0F766E] bg-teal-50 dark:bg-teal-950/40";
+            } else if (stQ.picked.includes(num)) cls += "border-[#0F766E] bg-teal-50 dark:bg-teal-950/40";
             else cls += "border-slate-200 dark:border-slate-700 hover:border-[#0F766E]";
-            return `<button class="${cls}" ${session.locked ? 'disabled' : ''} onclick="pickOpt(${num})"><span>${opt}</span>${tag}</button>`;
+            return `<button class="${cls}" ${stQ.locked ? 'disabled' : ''} onclick="pickOpt(${num})"><span>${opt}</span>${tag}</button>`;
           }).join("")}
         </div>
       `}
 
-      ${session.locked ? `
-        <div class="mt-4 p-4 rounded-xl border text-sm leading-relaxed ${session.lastOk ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-900 dark:text-emerald-100' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 text-rose-900 dark:text-rose-100'}">
+      ${stQ.locked ? `
+        <div class="mt-4 p-4 rounded-xl border text-sm leading-relaxed space-y-1.5 ${stQ.ok ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-900 dark:text-emerald-100' : 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 text-rose-900 dark:text-rose-100'}">
           ${q.type === "calc" ? `
-            <div class="font-extrabold text-base mb-1">${session.lastOk ? '✓ 作答正確！' : '✗ 作答錯誤'}｜正確答案：${q.answer}${q.unit||''}</div>
-            ${q.formula ? `<div class="font-mono text-xs bg-white/70 dark:bg-slate-900/50 px-2.5 py-1.5 rounded-lg my-1.5">公式：${q.formula}</div>` : ""}
-            ${q.calcKey ? `<div class="font-mono text-xs bg-amber-100/90 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 px-2.5 py-1.5 rounded-lg my-1.5"><strong>🧮 計算機按法：</strong>${q.calcKey}</div>` : ""}
+            <div class="font-extrabold text-base">${stQ.ok ? '✓ 作答正確！' : '✗ 作答錯誤'}｜正確答案：${q.answer}${q.unit||''}</div>
+            <div class="text-xs font-bold opacity-90">${stQ.ok ? `🔒 本題已鎖定不可修改（得 ${pts} 分）` : `🔒 本題已鎖定不可修改，交卷將照常扣 ${pts} 分（已自動加入錯題本）`}</div>
+            ${q.formula ? `<div class="font-mono text-xs bg-white/70 dark:bg-slate-900/50 px-2.5 py-1.5 rounded-lg my-1">公式：${q.formula}</div>` : ""}
+            ${q.calcKey ? `<div class="font-mono text-xs bg-amber-100/90 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 px-2.5 py-1.5 rounded-lg my-1"><strong>🧮 計算機按法：</strong>${q.calcKey}</div>` : ""}
             <div><strong>解析：</strong>${q.explanation}</div>
           ` : `
-            <div class="font-extrabold text-base">${session.lastOk ? '✓ 答對了！' : `✗ 答錯了！正確答案是 ${q.ans.map(n=>'①②③④'[n-1]).join('')}`}</div>
+            <div class="font-extrabold text-base">${stQ.ok ? `✓ 答對了！正確答案是 ${correctAnsText}` : `✕ 答錯了！正確答案是 ${correctAnsText}`}</div>
+            <div class="text-xs font-bold opacity-90">${stQ.ok ? `🔒 本題已鎖定不可修改（得 ${pts} 分）` : `🔒 本題已鎖定不可修改，交卷將照常扣 ${pts} 分（已自動加入錯題本）`}</div>
           `}
         </div>
       ` : ""}
     </div>
   `;
 
+  // Update Bottom Bar Buttons
+  const prevBtn = document.getElementById("prevActionBtn");
   const midBtn = document.getElementById("midActionBtn");
-  midBtn.textContent = session.locked ? "已鎖定（點下一題）" : "確認作答（鎖定）";
-  midBtn.className = session.locked
-    ? "flex-1 py-2.5 rounded-xl bg-slate-400 text-white font-extrabold text-sm"
-    : "flex-1 py-2.5 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm shadow";
+  const nextBtn = document.getElementById("nextActionBtn");
+  if (prevBtn) prevBtn.disabled = (session.idx === 0);
+
+  const needsConfirm = !stQ.locked && (q.type === "calc" || q.multi);
+  if (midBtn) {
+    if (needsConfirm) {
+      midBtn.textContent = "確認作答（鎖定）";
+      midBtn.className = "py-2.5 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm shadow";
+    } else {
+      midBtn.textContent = "交卷結算";
+      midBtn.className = "py-2.5 rounded-xl bg-sky-700 dark:bg-sky-900/80 border border-sky-500/40 text-white font-extrabold text-sm shadow";
+    }
+  }
+  if (nextBtn) {
+    nextBtn.textContent = isLast ? "完成交卷" : "下一題 →";
+  }
 }
 
 function pickOpt(num) {
   const q = session.items[session.idx];
-  if (session.locked) return;
+  const stQ = getQState(session.idx);
+  if (stQ.locked) return;
   if (q.multi) {
-    if (session.picked.includes(num)) session.picked = session.picked.filter(x => x !== num);
-    else session.picked.push(num);
+    if (stQ.picked.includes(num)) stQ.picked = stQ.picked.filter(x => x !== num);
+    else stQ.picked.push(num);
     render();
   } else {
-    session.picked = [num];
-    const ok = isExactMatch(session.picked, q.ans);
-    session.locked = true; session.lastOk = ok;
-    st.records[q.id] = { val: session.picked, correct: ok };
+    stQ.picked = [num];
+    const ok = isExactMatch(stQ.picked, q.ans);
+    stQ.locked = true; stQ.ok = ok;
+    st.records[q.id] = { val: stQ.picked, correct: ok };
     save(); beep(ok); render();
   }
 }
 
 function handleMidAction() {
-  if (session.locked) { nextQ(); return; }
   const q = session.items[session.idx];
+  const stQ = getQState(session.idx);
+  const needsConfirm = !stQ.locked && (q.type === "calc" || q.multi);
+  if (!needsConfirm) {
+    finishQuizSession();
+    return;
+  }
   let ok = false;
   if (q.type === "calc") {
-    const raw = (session.lastInput ?? "").trim();
+    const raw = (stQ.lastInput ?? "").trim();
     if (raw === "") { showToast("請先輸入數值答案"); return; }
     ok = Math.abs(Number(raw) - Number(q.answer)) <= (q.tolerance ?? 0.05);
     st.records[q.id] = { val: raw, correct: ok };
   } else {
-    if (!session.picked.length) { showToast("請先選擇選項"); return; }
-    ok = isExactMatch(session.picked, q.ans);
-    st.records[q.id] = { val: session.picked, correct: ok };
+    if (!stQ.picked.length) { showToast("請先選擇選項"); return; }
+    ok = isExactMatch(stQ.picked, q.ans);
+    st.records[q.id] = { val: stQ.picked, correct: ok };
   }
-  session.locked = true; session.lastOk = ok;
+  stQ.locked = true; stQ.ok = ok;
   save(); beep(ok); render();
 }
 
-function jumpTo(i) { session.idx = i; session.picked = []; session.lastInput = ""; session.locked = false; render(); }
-function prevQ() { if (session.idx > 0) jumpTo(session.idx - 1); }
+function jumpTo(i) {
+  if (!session) return;
+  session.idx = i;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function prevQ() { if (session && session.idx > 0) jumpTo(session.idx - 1); }
 function nextQ() {
+  if (!session) return;
   if (session.idx + 1 < session.items.length) jumpTo(session.idx + 1);
-  else { showToast("已完成本單元全部題目！"); goAcad(); }
+  else finishQuizSession();
+}
+
+function finishQuizSession() {
+  if (!session) return;
+  let unanswered = 0;
+  session.items.forEach((_, i) => {
+    const a = session.answers[i];
+    if (!a || !a.locked) unanswered++;
+  });
+  if (unanswered > 0 && !confirm(`還有 ${unanswered} 題未作答（未答將以扣分計算），確定要交卷結算嗎？`)) {
+    return;
+  }
+
+  let earnedWeight = 0;
+  let okCnt = 0, badCnt = 0, skipCnt = 0;
+  const wrongItems = [];
+  session.items.forEach((q, i) => {
+    const a = session.answers[i];
+    const w = q.multi ? 2 : 1;
+    if (a && a.locked && a.ok) {
+      earnedWeight += w;
+      okCnt++;
+    } else {
+      if (a && a.locked) badCnt++; else skipCnt++;
+      wrongItems.push({ q, idx: i, ansState: a });
+    }
+  });
+
+  const score = Math.round((earnedWeight / session.totalWeight) * 1000) / 10;
+  const deducted = Math.round((100 - score) * 10) / 10;
+  session.result = { score, deducted, okCnt, badCnt, skipCnt, wrongItems };
+  view = "quizResult";
+  beep(score >= 60);
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function retrySessionWrongs() {
+  if (!session || !session.result || !session.result.wrongItems.length) return;
+  const items = session.result.wrongItems.map(x => x.q);
+  startQuiz(`${session.title}｜錯題重測`, items);
+}
+
+function renderQuizResult(main) {
+  const { title, items, result, isCalc } = session;
+  const pass = result.score >= 60;
+  main.innerHTML = `
+    <div class="card p-5 text-center space-y-3 mb-4">
+      <div class="text-4xl">${pass ? '🏆' : '📝'}</div>
+      <h2 class="text-lg font-black">${title}｜交卷結算</h2>
+      <div class="inline-block px-6 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div class="text-xs text-slate-500">總得分（滿分 100 分）</div>
+        <div class="text-3xl font-black ${pass ? 'text-[#0F766E] dark:text-teal-400' : 'text-rose-600 dark:text-rose-400'} mt-0.5">${result.score} 分</div>
+        <div class="text-xs font-bold text-rose-600 dark:text-rose-400 mt-1">本次共扣 ${result.deducted} 分</div>
+      </div>
+      <div class="text-sm font-extrabold ${pass ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+        ${pass ? '🎉 恭喜及格！已達 60 分標準！' : '💪 未達 60 分，答錯題目已自動收入錯題本！'}
+      </div>
+      <div class="grid grid-cols-4 gap-2 pt-2 text-center">
+        <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800"><div class="text-base font-black text-emerald-600 dark:text-emerald-400">${result.okCnt}</div><div class="text-[10px] font-bold">答對</div></div>
+        <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800"><div class="text-base font-black text-rose-600 dark:text-rose-400">${result.badCnt}</div><div class="text-[10px] font-bold">答錯</div></div>
+        <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><div class="text-base font-black">${result.skipCnt}</div><div class="text-[10px] font-bold">未答</div></div>
+        <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><div class="text-base font-black">${items.length}</div><div class="text-[10px] font-bold">總題數</div></div>
+      </div>
+    </div>
+
+    ${result.wrongItems.length ? `
+      <div class="text-xs font-extrabold text-rose-600 dark:text-rose-400 mb-2 px-1">錯題／未答檢討（共 ${result.wrongItems.length} 題）</div>
+      <div class="space-y-2.5 mb-5">
+        ${result.wrongItems.map(({ q, idx, ansState }) => {
+          const pts = getQuestionPts(q);
+          const correctTxt = q.type === "calc"
+            ? `${q.answer}${q.unit || ''}`
+            : q.ans.map(n => q.opts[n - 1] || n).join("、");
+          const userTxt = (!ansState || !ansState.locked)
+            ? "未作答"
+            : (q.type === "calc" ? (ansState.lastInput || "未答") : ansState.picked.map(n => q.opts[n - 1] || n).join("、"));
+          return `
+            <div class="card p-4 space-y-1.5 text-xs">
+              <div class="flex justify-between font-extrabold">
+                <span class="text-rose-600 dark:text-rose-400">第 ${idx + 1} 題 [${q.cat}]</span>
+                <span class="text-rose-600 dark:text-rose-400">-${pts} 分</span>
+              </div>
+              <div class="font-bold leading-relaxed text-sm">${q.q}</div>
+              <div class="text-slate-500 dark:text-slate-400">你的作答：<strong class="text-rose-600 dark:text-rose-400">${userTxt}</strong></div>
+              <div class="text-emerald-700 dark:text-emerald-400 font-bold">正確答案：${correctTxt}</div>
+              ${q.explanation ? `<div class="pt-1 border-t border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${q.explanation}</div>` : ""}
+            </div>
+          `;
+        }).join("")}
+      </div>
+    ` : `<div class="card p-4 text-center text-emerald-600 dark:text-emerald-400 font-extrabold text-sm mb-5">💯 全部答對，滿分通關！</div>`}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      ${result.wrongItems.length ? `<button onclick="retrySessionWrongs()" class="w-full py-3 rounded-xl bg-[#EA580C] text-white font-extrabold text-sm shadow">📌 重測本次錯題（${result.wrongItems.length} 題）</button>` : ""}
+      <button onclick="${isCalc ? 'goPrac()' : 'goAcad()'}" class="w-full py-3 rounded-xl bg-[#0F766E] text-white font-extrabold text-sm shadow ${result.wrongItems.length ? '' : 'sm:col-span-2'}">返回${isCalc ? '計算題' : '學科'}選單</button>
+    </div>
+  `;
 }
 function toggleFav(id) {
   if (st.favs[id]) delete st.favs[id]; else st.favs[id] = true;
@@ -1346,7 +1547,7 @@ function calcPaste() {
   const inp = document.getElementById("calcAnsInput") || document.getElementById("mockAnsInput");
   if (inp && calcExpr && calcExpr !== "Error") {
     inp.value = calcExpr;
-    if (session && inp.id === "calcAnsInput") session.lastInput = calcExpr;
+    if (session && inp.id === "calcAnsInput") getQState(session.idx).lastInput = calcExpr;
     if (mockState && inp.id === "mockAnsInput") saveCurrentMockAnswer();
     showToast("已填入：" + calcExpr);
   }
