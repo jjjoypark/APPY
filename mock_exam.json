@@ -138,35 +138,35 @@
     "id": "mock-03",
     "title": "排序題",
     "duration": 120,
-    "totalPoints": 10,
+    "totalPoints": 20,
     "questions": [
       {
         "qNum": 1,
         "points": 10,
         "id": "mock-03-q1",
         "type": "ordering",
-        "cat": "排序題｜範例題（可隨時替換）",
-        "q": "<div><strong>排序題：</strong>請依職業安全衛生管理系統（ISO 45001 / TOSHMS）之<strong>危害控制階層</strong>，由「最優先（最有效）」至「最後手段」排列順序。</div>",
+        "cat": "排序題｜危害控制階層",
+        "q": "<div><strong>六、排序題：</strong>請依職業安全衛生管理系統之<strong>危害控制優先順序</strong>，由最優先至最後手段排列：</div>",
         "items": [
           {
             "key": "C",
-            "label": "工程控制（如局部排氣、護圍）"
+            "label": "工程控制及工作重新編制"
           },
           {
             "key": "E",
-            "label": "個人防護具（PPE）"
+            "label": "個人防護具"
           },
           {
             "key": "A",
-            "label": "消除危害"
+            "label": "消除危害源"
           },
           {
             "key": "D",
-            "label": "標示、警告與行政管理控制"
+            "label": "管理控制及訓練"
           },
           {
             "key": "B",
-            "label": "取代（以低危害物質或製程替代）"
+            "label": "取代"
           }
         ],
         "answer": [
@@ -176,7 +176,40 @@
           "D",
           "E"
         ],
-        "explanation": "<div>危害控制階層優先順序為：</div><div>1. <strong>消除</strong> → 2. <strong>取代</strong> → 3. <strong>工程控制</strong> → 4. <strong>標示、警告與行政管理控制</strong> → 5. <strong>個人防護具（PPE）</strong>。</div>"
+        "explanation": "<div>正確順序為：<strong>消除危害源 → 取代 → 工程控制及工作重新編制 → 管理控制及訓練 → 個人防護具</strong>。</div>"
+      },
+      {
+        "qNum": 2,
+        "points": 10,
+        "id": "mock-03-q2",
+        "type": "ordering",
+        "cat": "排序題｜風險評估報告事項",
+        "q": "<div><strong>六、排序題：</strong>雇主對於四氫化矽（矽甲烷）、硝酸銨、有機過氧化物及熱媒油之鍋爐本體之處理或操作，應就下列事項實施風險評估，並製作風險評估報告，請依序排列（一）至（四）：</div>",
+        "items": [
+          {
+            "key": "D",
+            "label": "緊急應變措施"
+          },
+          {
+            "key": "C",
+            "label": "危害防止設備及措施之維護方法"
+          },
+          {
+            "key": "B",
+            "label": "可能危害之防止設備及措施"
+          },
+          {
+            "key": "A",
+            "label": "製程或作業可能之危害"
+          }
+        ],
+        "answer": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "explanation": "<div>風險評估報告應依序包含下列事項：</div><div>（一）<strong>製程或作業可能之危害</strong></div><div>（二）<strong>可能危害之防止設備及措施</strong></div><div>（三）<strong>危害防止設備及措施之維護方法</strong></div><div>（四）<strong>緊急應變措施</strong></div>"
       }
     ]
   },
