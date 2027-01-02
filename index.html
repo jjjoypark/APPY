@@ -101,29 +101,108 @@
       </footer>
     </div>
 
-    <!-- VIEW 2: TRACK A -->
+    <!-- VIEW 2: TRACK A MENU -->
     <div id="view-track-a" class="hidden space-y-4">
       <div class="flex items-center justify-between">
         <button onclick="goHome()" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1.5 rounded-lg">← 返回首頁</button>
         <span class="text-xs text-teal-400 font-bold">TRACK A 學科測試</span>
       </div>
-      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-5 text-center space-y-4">
-        <div class="text-4xl">📚</div>
-        <h3 class="text-base font-bold text-white">22200 學科測驗題庫</h3>
-        <div class="grid grid-cols-1 gap-2.5 text-left text-xs">
-          <button onclick="startTrackAPractice('all')" class="w-full bg-innerbg hover:bg-gray-800 p-3 rounded-xl border border-gray-800 flex justify-between items-center text-white">
-            <span>全部綜合隨機測驗 (1354題)</span><span class="text-teal-400 font-bold">開始 →</span>
+
+      <!-- 抽題與題型設定 -->
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">📚 22200 學科題庫</h3>
+          <span id="acad-total-badge" class="text-[11px] text-teal-400 font-bold">載入中...</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="space-y-1">
+            <label class="text-[10px] text-gray-400">抽題數量</label>
+            <select id="acad-draw-count" class="w-full bg-innerbg border border-gray-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-teal-500">
+              <option value="20">隨機 20 題</option>
+              <option value="50">隨機 50 題</option>
+              <option value="80" selected>模擬考 80 題</option>
+              <option value="all">全部題目（循序）</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] text-gray-400">題型篩選</label>
+            <select id="acad-type-filter" class="w-full bg-innerbg border border-gray-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-teal-500">
+              <option value="all">全部（單選＋複選）</option>
+              <option value="single">僅單選題</option>
+              <option value="multi">僅複選題</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="startTrackAPractice('__ALL__')" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs py-2.5 rounded-xl transition">
+            🎲 全部綜合測驗
           </button>
-          <button onclick="startTrackAPractice('cat1')" class="w-full bg-innerbg hover:bg-gray-800 p-3 rounded-xl border border-gray-800 flex justify-between items-center text-gray-300">
-            <span>工作安全衛生法規相關 (420題)</span><span class="text-teal-400">進入 →</span>
-          </button>
-          <button onclick="startTrackAPractice('cat2')" class="w-full bg-innerbg hover:bg-gray-800 p-3 rounded-xl border border-gray-800 flex justify-between items-center text-gray-300">
-            <span>職業安全衛生管理計畫與實務 (380題)</span><span class="text-teal-400">進入 →</span>
-          </button>
-          <button onclick="startTrackAPractice('cat3')" class="w-full bg-innerbg hover:bg-gray-800 p-3 rounded-xl border border-gray-800 flex justify-between items-center text-gray-300">
-            <span>共同科目：職業道德、環保、勞動權益 (154題)</span><span class="text-teal-400">進入 →</span>
+          <button onclick="startTrackAPractice('__WRONG__')" class="bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-800/50 font-bold text-xs py-2.5 rounded-xl transition">
+            📌 錯題複習 (<span id="acad-wrong-count">0</span>)
           </button>
         </div>
+      </div>
+
+      <!-- 動態分類清單 -->
+      <div class="text-xs text-gray-400 flex justify-between px-1">
+        <span>依工作項目 / 共同科目分類練習</span>
+        <span class="text-teal-400 font-bold">點擊即可開始</span>
+      </div>
+      <div id="track-a-cats-list" class="space-y-2"></div>
+    </div>
+
+    <!-- VIEW 2B: TRACK A PRACTICE -->
+    <div id="view-track-a-practice" class="hidden flex flex-col gap-3">
+      <div class="flex items-center justify-between bg-cardbg border border-gray-800 rounded-xl px-3 py-2 text-xs">
+        <button onclick="exitTrackAPractice()" class="text-gray-300 hover:text-white">← 返回</button>
+        <span id="acad-progress" class="font-bold text-gray-200">第 1 / 80 題</span>
+        <div class="flex items-center gap-1.5">
+          <span id="acad-score-live" class="text-[11px] font-bold text-teal-400 bg-teal-950 px-2 py-0.5 rounded">對 0 / 錯 0</span>
+          <button onclick="adjustAcadFontSize(1)" class="bg-gray-800 hover:bg-gray-700 px-2 py-0.5 rounded text-white font-bold">A+</button>
+          <button onclick="adjustAcadFontSize(-1)" class="bg-gray-800 hover:bg-gray-700 px-2 py-0.5 rounded text-white font-bold">A-</button>
+        </div>
+      </div>
+
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between text-xs gap-2">
+          <div class="flex gap-1.5 flex-wrap">
+            <span id="acad-cat-badge" class="bg-teal-950 text-teal-400 font-bold px-2 py-0.5 rounded">工作項目</span>
+            <span id="acad-multi-badge" class="bg-gray-800 text-gray-300 font-bold px-2 py-0.5 rounded">單選題</span>
+          </div>
+          <span id="acad-qid-badge" class="text-[10px] text-gray-500 font-mono"></span>
+        </div>
+
+        <div id="acad-q-text" class="text-white text-sm font-medium leading-relaxed"></div>
+
+        <!-- Options -->
+        <div id="acad-options-container" class="space-y-2 mt-1"></div>
+
+        <!-- Feedback -->
+        <div id="acad-feedback" class="hidden rounded-xl p-3 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mt-1">
+        <button id="acad-btn-prev" onclick="prevAcadQ()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold text-xs py-3 rounded-xl">← 上一題</button>
+        <button id="acad-btn-submit" onclick="submitAcadAnswer()" class="bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs py-3 rounded-xl">確認作答</button>
+        <button id="acad-btn-next" onclick="nextAcadQ()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-3 rounded-xl">下一題 →</button>
+      </div>
+    </div>
+
+    <!-- VIEW 2C: TRACK A RESULT -->
+    <div id="view-track-a-result" class="hidden space-y-4">
+      <div class="bg-[#131923] border border-gray-800 rounded-2xl p-5 text-center space-y-4">
+        <div class="text-5xl">🎯</div>
+        <h3 class="text-lg font-bold text-white">學科測驗完成</h3>
+        <div class="inline-block bg-innerbg px-6 py-4 rounded-2xl border border-gray-800">
+          <p class="text-xs text-gray-400">本次得分（滿分 100 分）</p>
+          <p class="text-3xl font-black text-teal-400 mt-1" id="acad-result-score">0 分</p>
+          <p class="text-[11px] text-gray-400 mt-1" id="acad-result-detail">答對 0 題 / 答錯 0 題</p>
+        </div>
+        <div id="acad-result-status" class="text-sm font-bold"></div>
+        <div id="acad-result-wrong-list" class="space-y-2.5 text-left text-xs"></div>
+        <button onclick="startTrackA()" class="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl text-xs">返回學科測驗選單</button>
       </div>
     </div>
 
@@ -334,8 +413,7 @@
     let penColor = '#10b981';
 
     window.onload = async () => {
-      await loadQuestions();
-      await loadMockExams();
+      await Promise.all([loadAcadQuestions(), loadQuestions(), loadMockExams()]);
       initCanvas();
       window.addEventListener('resize', () => {
         if (matchingMode === 'connect') drawMatchingLines();
@@ -354,7 +432,8 @@
     }
 
     function switchView(viewId) {
-      ['view-home','view-track-a','view-track-b-cats','view-track-b-practice',
+      ['view-home','view-track-a','view-track-a-practice','view-track-a-result',
+       'view-track-b-cats','view-track-b-practice',
        'view-track-c-exams','view-track-c-exam-practice','view-mock-result']
        .forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById(viewId).classList.remove('hidden');
@@ -362,9 +441,280 @@
 
     function goHome() { stopMockTimer(); switchView('view-home'); }
 
-    // TRACK A
-    function startTrackA() { switchView('view-track-a'); }
-    function startTrackAPractice(cat) { alert("開始學科測驗練習！共載入題目進行隨機模擬。"); }
+    // TRACK A (學科測試：讀取 w01~w03 與 c90006~c90009)
+    const ACAD_FILES = [
+      'w01_1.json', 'w01_2.json', 'w01_3.json',
+      'w02.json',
+      'w03_1.json', 'w03_2.json', 'w03_3.json',
+      'c90006.json', 'c90007.json', 'c90008.json', 'c90009.json'
+    ];
+    let acadQuestions = [];
+    let acadPracticeList = [];
+    let acadIdx = 0;
+    let acadUserState = {}; // { [idx]: { selected: [1..4], locked: bool, correct: bool } }
+    let acadFontSize = 14;
+    let acadWrongIds = new Set(JSON.parse(localStorage.getItem('osha22200_wrong_ids') || '[]'));
+
+    async function loadAcadQuestions() {
+      const results = await Promise.all(
+        ACAD_FILES.map(f => fetch(f).then(r => r.ok ? r.json() : []).catch(() => []))
+      );
+      acadQuestions = results.flat().filter(q => q && q.q && Array.isArray(q.opts));
+      const homeDesc = document.querySelector('#view-home p.text-xs.text-gray-400');
+      if (homeDesc && acadQuestions.length > 0) {
+        homeDesc.innerText = `22200 專業科目 + 共同科目（目前收錄 ${acadQuestions.length} 題）`;
+      }
+    }
+
+    function saveWrongIds() {
+      localStorage.setItem('osha22200_wrong_ids', JSON.stringify([...acadWrongIds]));
+    }
+
+    function startTrackA() {
+      document.getElementById('acad-total-badge').innerText = `已載入 ${acadQuestions.length} 題`;
+      document.getElementById('acad-wrong-count').innerText = acadWrongIds.size;
+
+      const listEl = document.getElementById('track-a-cats-list');
+      listEl.innerHTML = '';
+
+      if (acadQuestions.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-red-400 bg-red-950/30 border border-red-800/40 rounded-xl p-3">尚未載入學科題庫，請稍候或重新整理。</div>';
+        switchView('view-track-a');
+        return;
+      }
+
+      const catsMap = {};
+      acadQuestions.forEach(q => {
+        const c = q.cat || '其他科目';
+        if (!catsMap[c]) catsMap[c] = 0;
+        catsMap[c]++;
+      });
+
+      Object.keys(catsMap).forEach(cat => {
+        const div = document.createElement('div');
+        div.className = "bg-cardbg border border-gray-800 rounded-xl p-3 flex justify-between items-center hover:border-teal-900 transition";
+        div.innerHTML = `
+          <div class="pr-2">
+            <h4 class="text-xs font-bold text-white">${cat}</h4>
+            <p class="text-[10px] text-gray-400 mt-0.5">共 ${catsMap[cat]} 題</p>
+          </div>
+          <button onclick="startTrackAPractice('${cat.replace(/'/g, "\\'")}')" class="bg-teal-600/20 hover:bg-teal-600/30 text-teal-400 border border-teal-500/30 text-[11px] font-bold px-3 py-1.5 rounded-lg shrink-0 transition">練習 ▶</button>
+        `;
+        listEl.appendChild(div);
+      });
+
+      switchView('view-track-a');
+    }
+
+    function startTrackAPractice(catKey) {
+      if (acadQuestions.length === 0) { alert("題庫尚未載入完成，請稍候再試。"); return; }
+
+      let pool = [];
+      if (catKey === '__ALL__') {
+        pool = [...acadQuestions];
+      } else if (catKey === '__WRONG__') {
+        pool = acadQuestions.filter(q => acadWrongIds.has(q.id));
+        if (pool.length === 0) { alert("目前沒有錯題紀錄！"); return; }
+      } else {
+        pool = acadQuestions.filter(q => (q.cat || '其他科目') === catKey);
+      }
+
+      const typeFilter = document.getElementById('acad-type-filter').value;
+      if (typeFilter === 'single') pool = pool.filter(q => !q.multi && (!Array.isArray(q.ans) || q.ans.length <= 1));
+      else if (typeFilter === 'multi') pool = pool.filter(q => q.multi || (Array.isArray(q.ans) && q.ans.length > 1));
+
+      if (pool.length === 0) { alert("此篩選條件下沒有題目，請切換題型篩選。"); return; }
+
+      const drawVal = document.getElementById('acad-draw-count').value;
+      if (drawVal !== 'all') {
+        // Fisher-Yates shuffle
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        pool = pool.slice(0, parseInt(drawVal, 10));
+      }
+
+      acadPracticeList = pool;
+      acadIdx = 0;
+      acadUserState = {};
+      switchView('view-track-a-practice');
+      renderAcadQuestion();
+    }
+
+    function exitTrackAPractice() {
+      startTrackA();
+    }
+
+    function adjustAcadFontSize(dir) {
+      acadFontSize = Math.max(12, Math.min(22, acadFontSize + dir));
+      document.getElementById('acad-q-text').style.fontSize = `${acadFontSize}px`;
+    }
+
+    function getAcadStats() {
+      let ok = 0, bad = 0;
+      Object.values(acadUserState).forEach(st => {
+        if (st.locked) { if (st.correct) ok++; else bad++; }
+      });
+      return { ok, bad };
+    }
+
+    function renderAcadQuestion() {
+      const q = acadPracticeList[acadIdx];
+      const st = acadUserState[acadIdx] || { selected: [], locked: false, correct: false };
+      const isMulti = Boolean(q.multi || (Array.isArray(q.ans) && q.ans.length > 1));
+      const { ok, bad } = getAcadStats();
+
+      document.getElementById('acad-progress').innerText = `第 ${acadIdx + 1} / ${acadPracticeList.length} 題`;
+      document.getElementById('acad-score-live').innerText = `對 ${ok} / 錯 ${bad}`;
+      document.getElementById('acad-cat-badge').innerText = q.cat || '學科';
+      document.getElementById('acad-multi-badge').innerText = isMulti ? '複選題' : '單選題';
+      document.getElementById('acad-multi-badge').className = isMulti
+        ? 'bg-amber-950 text-amber-400 font-bold px-2 py-0.5 rounded'
+        : 'bg-gray-800 text-gray-300 font-bold px-2 py-0.5 rounded';
+      document.getElementById('acad-qid-badge').innerText = q.id || '';
+
+      const qEl = document.getElementById('acad-q-text');
+      qEl.style.fontSize = `${acadFontSize}px`;
+      qEl.innerText = q.q;
+
+      const optContainer = document.getElementById('acad-options-container');
+      optContainer.innerHTML = '';
+      const correctAns = Array.isArray(q.ans) ? q.ans.map(Number) : [Number(q.ans)];
+
+      q.opts.forEach((optText, i) => {
+        const optNum = i + 1; // 1-based index matching JSON "ans": [1..4]
+        const isPicked = st.selected.includes(optNum);
+        const isCorrectOpt = correctAns.includes(optNum);
+
+        let cls = 'bg-innerbg border-gray-700/80 text-gray-200 hover:border-teal-600';
+        if (st.locked) {
+          if (isCorrectOpt) cls = 'bg-emerald-950/60 border-emerald-500 text-emerald-200';
+          else if (isPicked && !isCorrectOpt) cls = 'bg-red-950/60 border-red-500 text-red-200';
+          else cls = 'bg-innerbg/50 border-gray-800 text-gray-500';
+        } else if (isPicked) {
+          cls = 'bg-teal-950/70 border-teal-400 text-white';
+        }
+
+        const btn = document.createElement('button');
+        btn.disabled = st.locked;
+        btn.onclick = () => selectAcadOption(optNum, isMulti);
+        btn.className = `w-full text-left p-3 rounded-xl border text-xs leading-relaxed transition flex items-start justify-between gap-2 ${cls}`;
+        btn.innerHTML = `
+          <span>${optText}</span>
+          ${st.locked && isCorrectOpt ? '<span class="text-emerald-400 font-bold shrink-0">✓</span>' : ''}
+          ${st.locked && isPicked && !isCorrectOpt ? '<span class="text-red-400 font-bold shrink-0">✗</span>' : ''}
+        `;
+        optContainer.appendChild(btn);
+      });
+
+      const fb = document.getElementById('acad-feedback');
+      if (st.locked) {
+        fb.classList.remove('hidden');
+        fb.className = st.correct
+          ? 'rounded-xl p-3 text-xs bg-emerald-950/40 border border-emerald-500/30 text-emerald-300'
+          : 'rounded-xl p-3 text-xs bg-red-950/40 border border-red-500/30 text-red-300';
+        fb.innerHTML = st.correct
+          ? `<strong>✓ 答對了！</strong> 正確答案：${correctAns.join('、')}`
+          : `<strong>✗ 答錯了！</strong> 正確答案：<strong>${correctAns.join('、')}</strong>（已加入錯題複習）`;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('acad-btn-prev').disabled = (acadIdx === 0);
+      const submitBtn = document.getElementById('acad-btn-submit');
+      submitBtn.disabled = st.locked;
+      submitBtn.innerText = st.locked ? '已作答' : '確認作答';
+      submitBtn.className = st.locked
+        ? 'bg-gray-800 text-gray-500 font-bold text-xs py-3 rounded-xl'
+        : 'bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs py-3 rounded-xl';
+
+      const nextBtn = document.getElementById('acad-btn-next');
+      nextBtn.innerText = (acadIdx === acadPracticeList.length - 1) ? '查看成績 →' : '下一題 →';
+    }
+
+    function selectAcadOption(optNum, isMulti) {
+      if (!acadUserState[acadIdx]) acadUserState[acadIdx] = { selected: [], locked: false, correct: false };
+      const st = acadUserState[acadIdx];
+      if (st.locked) return;
+      if (isMulti) {
+        const i = st.selected.indexOf(optNum);
+        if (i >= 0) st.selected.splice(i, 1);
+        else st.selected.push(optNum);
+      } else {
+        st.selected = [optNum];
+      }
+      renderAcadQuestion();
+    }
+
+    function submitAcadAnswer() {
+      const q = acadPracticeList[acadIdx];
+      if (!acadUserState[acadIdx] || acadUserState[acadIdx].selected.length === 0) {
+        alert("請先選擇答案！");
+        return;
+      }
+      const st = acadUserState[acadIdx];
+      const uArr = [...st.selected].sort((a, b) => a - b);
+      const cArr = (Array.isArray(q.ans) ? q.ans.map(Number) : [Number(q.ans)]).sort((a, b) => a - b);
+      const isOk = uArr.length === cArr.length && uArr.every((v, i) => v === cArr[i]);
+      st.locked = true;
+      st.correct = isOk;
+
+      if (q.id) {
+        if (isOk) acadWrongIds.delete(q.id);
+        else acadWrongIds.add(q.id);
+        saveWrongIds();
+      }
+      renderAcadQuestion();
+    }
+
+    function prevAcadQ() {
+      if (acadIdx > 0) { acadIdx--; renderAcadQuestion(); }
+    }
+
+    function nextAcadQ() {
+      if (acadIdx < acadPracticeList.length - 1) {
+        acadIdx++;
+        renderAcadQuestion();
+      } else {
+        showAcadResult();
+      }
+    }
+
+    function showAcadResult() {
+      const total = acadPracticeList.length;
+      const { ok, bad } = getAcadStats();
+      const score = Math.round((ok / total) * 100);
+      document.getElementById('acad-result-score').innerText = `${score} 分`;
+      document.getElementById('acad-result-detail').innerText = `共 ${total} 題｜答對 ${ok} 題 / 答錯 ${bad} 題`;
+
+      const statusEl = document.getElementById('acad-result-status');
+      if (score >= 60) {
+        statusEl.className = 'text-sm font-bold text-emerald-400';
+        statusEl.innerText = '🎉 恭喜及格！達 60 分以上標準！';
+      } else {
+        statusEl.className = 'text-sm font-bold text-red-400';
+        statusEl.innerText = '💪 未達 60 分，錯題已自動收錄至「錯題複習」。';
+      }
+
+      const wrongListEl = document.getElementById('acad-result-wrong-list');
+      let html = '';
+      acadPracticeList.forEach((q, idx) => {
+        const st = acadUserState[idx];
+        if (!st || !st.correct) {
+          const cArr = Array.isArray(q.ans) ? q.ans : [q.ans];
+          html += `
+            <div class="bg-innerbg border border-gray-800 rounded-xl p-3 space-y-1">
+              <div class="text-[11px] font-bold text-red-400">第 ${idx + 1} 題 [${q.cat || '學科'}]</div>
+              <div class="text-xs text-gray-200 leading-relaxed">${q.q}</div>
+              <div class="text-[11px] text-emerald-400 font-bold">正確答案：${cArr.map(n => q.opts[n - 1] || n).join('；')}</div>
+            </div>
+          `;
+        }
+      });
+      wrongListEl.innerHTML = html || '<div class="text-center text-emerald-400 text-xs py-2">全部答對，太強了！</div>';
+      switchView('view-track-a-result');
+    }
 
     // TRACK B
     function showTrackBCats() {
