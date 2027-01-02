@@ -235,7 +235,7 @@
           <p class="text-[11px] text-gray-400 mt-1" id="mock-result-time">耗時：0 分 0 秒</p>
         </div>
         <div id="mock-result-status" class="text-sm font-bold"></div>
-        <div id="mock-result-review-list" class="space-y-3 text-left text-xs max-h-[380px] overflow-y-auto custom-scrollbar"></div>
+        <div id="mock-result-review-list" class="space-y-3 text-left text-xs"></div>
         <button onclick="showTrackCExams()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-xs">返回模擬試卷列表</button>
       </div>
     </div>
@@ -339,6 +339,7 @@
       initCanvas();
       window.addEventListener('resize', () => {
         if (matchingMode === 'connect') drawMatchingLines();
+        drawReviewMatchingLines();
       });
     };
 
@@ -858,12 +859,49 @@
           const earned = Math.round(correctCount * perItemPts * 10) / 10;
           score += earned;
 
+          let leftDiagramHtml = '';
+          q.leftItems.forEach((item, lIdx) => {
+            const cKey = q.answer[item.key];
+            const color = LINE_COLORS[lIdx % LINE_COLORS.length];
+            leftDiagramHtml += `
+              <div id="rev-left-${idx}-${item.key}" class="p-2 rounded-lg border border-gray-700 bg-[#111723] text-[11px] font-bold text-white flex flex-col justify-center min-h-[48px]">
+                <span>${item.label}</span>
+                <span class="text-[10px] font-mono mt-0.5" style="color:${color}">→ ${cKey}</span>
+              </div>
+            `;
+          });
+          let rightDiagramHtml = '';
+          q.rightOptions.forEach(opt => {
+            rightDiagramHtml += `
+              <div id="rev-right-${idx}-${opt.key}" class="p-2 rounded-lg border border-gray-700 bg-[#111723] text-[10px] leading-snug text-gray-200 flex items-center min-h-[48px]">
+                <span>${opt.label}</span>
+              </div>
+            `;
+          });
+
           reviewHTML += `
-            <div class="bg-innerbg border border-gray-800 p-3 rounded-xl space-y-2">
+            <div class="bg-innerbg border border-gray-800 p-3 rounded-xl space-y-2.5">
               <div class="flex justify-between text-[11px]">
                 <span class="font-bold text-gray-200">第 ${idx + 1} 題 [${q.cat}]</span>
                 <span class="${correctCount === totalItems ? 'text-emerald-400' : 'text-amber-400'} font-bold">+${earned} / ${q.points} 分（對 ${correctCount}/${totalItems} 項）</span>
               </div>
+
+              <!-- 正確連法圖示 -->
+              <div class="bg-[#0e141f] border border-emerald-500/30 rounded-xl p-2.5 space-y-2">
+                <div class="text-[11px] font-bold text-emerald-400">【正確連法圖示】</div>
+                <div id="rev-board-${idx}" class="relative flex justify-between items-stretch gap-7 py-1">
+                  <svg id="rev-svg-${idx}" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+                  <div class="w-[38%] flex flex-col gap-2 z-20">
+                    <div class="text-center text-[10px] font-bold text-teal-300 bg-teal-950/60 py-1 rounded">(${q.leftTitle || '左側項目'})</div>
+                    ${leftDiagramHtml}
+                  </div>
+                  <div class="w-[54%] flex flex-col gap-2 z-20">
+                    <div class="text-center text-[10px] font-bold text-indigo-300 bg-indigo-950/60 py-1 rounded">(${q.rightTitle || '右側選項'})</div>
+                    ${rightDiagramHtml}
+                  </div>
+                </div>
+              </div>
+
               <div class="space-y-1.5">${detailRows}</div>
               <div class="text-[10px] text-gray-400 pt-1.5 border-t border-gray-800 leading-relaxed">
                 <div class="text-yellow-500 font-bold mb-0.5">【解析】</div>${q.explanation}
@@ -920,6 +958,53 @@
 
       document.getElementById('mock-result-review-list').innerHTML = reviewHTML;
       switchView('view-mock-result');
+      requestAnimationFrame(() => drawReviewMatchingLines());
+    }
+
+    function drawReviewMatchingLines() {
+      if (!mockQuestions || mockQuestions.length === 0) return;
+      mockQuestions.forEach((q, idx) => {
+        if (q.type !== 'matching') return;
+        const board = document.getElementById(`rev-board-${idx}`);
+        const svg = document.getElementById(`rev-svg-${idx}`);
+        if (!board || !svg) return;
+        const boardRect = board.getBoundingClientRect();
+        if (boardRect.width === 0) return;
+        svg.setAttribute('width', boardRect.width);
+        svg.setAttribute('height', boardRect.height);
+        svg.innerHTML = '';
+
+        q.leftItems.forEach((item, lIdx) => {
+          const rightKey = q.answer[item.key];
+          if (!rightKey) return;
+          const leftEl = document.getElementById(`rev-left-${idx}-${item.key}`);
+          const rightEl = document.getElementById(`rev-right-${idx}-${rightKey}`);
+          if (!leftEl || !rightEl) return;
+
+          const lRect = leftEl.getBoundingClientRect();
+          const rRect = rightEl.getBoundingClientRect();
+          const x1 = lRect.right - boardRect.left;
+          const y1 = lRect.top + lRect.height / 2 - boardRect.top;
+          const x2 = rRect.left - boardRect.left;
+          const y2 = rRect.top + rRect.height / 2 - boardRect.top;
+          const color = LINE_COLORS[lIdx % LINE_COLORS.length];
+
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+          line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+          line.setAttribute('stroke', color); line.setAttribute('stroke-width', '2.5');
+          line.setAttribute('stroke-linecap', 'round');
+          svg.appendChild(line);
+
+          const c1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c1.setAttribute('cx', x1); c1.setAttribute('cy', y1); c1.setAttribute('r', '3.5'); c1.setAttribute('fill', color);
+          svg.appendChild(c1);
+
+          const c2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c2.setAttribute('cx', x2); c2.setAttribute('cy', y2); c2.setAttribute('r', '3.5'); c2.setAttribute('fill', color);
+          svg.appendChild(c2);
+        });
+      });
     }
 
     // SCIENTIFIC CALCULATOR
