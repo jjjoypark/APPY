@@ -3,7 +3,7 @@
     "id": "mock-01",
     "title": "連練看",
     "duration": 120,
-    "totalPoints": 20,
+    "totalPoints": 30,
     "questions": [
       {
         "qNum": 1,
@@ -119,6 +119,69 @@
           "5": "D"
         },
         "explanation": "<div>依職業安全衛生法及機械設備器具監督管理相關規定：</div><div>1. 產品監督 → <strong>C. 生產廠場或倉儲場所執行取樣檢驗、查核產銷紀錄完整性及製造階段產品安全規格一致性</strong></div><div>2. 市場查驗 → <strong>A. 經銷、生產、營業場所執行抽驗、檢驗或調查</strong></div><div>3. 產銷資料保存期限 → <strong>B. 完成安全資訊申報網站登錄或取得型式驗證合格之日起至少 10 年</strong></div><div>4. 講習處分對象 → <strong>E. 違反安全衛生設備與措施之標準及規則，致發生死亡災害之特定機械操作人員</strong></div><div>5. 霸凌申訴調查小組外聘專家 → <strong>D. 比例不得少於二分之一</strong></div>"
+      },
+      {
+        "qNum": 3,
+        "points": 10,
+        "id": "mock-01-q3",
+        "type": "matching",
+        "allowMultiple": true,
+        "cat": "連連看｜化學物質與紀錄法定保存年限",
+        "q": "<div><strong>四、連連看：</strong>請將左邊的「化學物質與紀錄類型」與右邊對應的「法定保存年限」以畫線方式連接作答（右側選項可重複對應）：</div>",
+        "leftTitle": "化學物質與紀錄類型",
+        "rightTitle": "法定保存年限",
+        "leftItems": [
+          {
+            "key": "1",
+            "label": "1. 一般有機溶劑（如甲苯、丙酮）監測結果"
+          },
+          {
+            "key": "2",
+            "label": "2. 石綿、苯、甲醛、硫酸監測結果"
+          },
+          {
+            "key": "3",
+            "label": "3. 引進新材料製程變更之暴露風險評估紀錄"
+          },
+          {
+            "key": "4",
+            "label": "4. 暴露評估報告"
+          },
+          {
+            "key": "5",
+            "label": "5. 危害通識計畫與執行紀錄"
+          }
+        ],
+        "rightOptions": [
+          {
+            "key": "A",
+            "label": "A. 保存 30 年"
+          },
+          {
+            "key": "B",
+            "label": "B. 保存 10 年"
+          },
+          {
+            "key": "C",
+            "label": "C. 保存 3 年"
+          },
+          {
+            "key": "D",
+            "label": "D. 保存 15 年"
+          },
+          {
+            "key": "E",
+            "label": "E. 保存 2 年"
+          }
+        ],
+        "answer": {
+          "1": "B",
+          "2": "A",
+          "3": "C",
+          "4": "B",
+          "5": "C"
+        },
+        "explanation": "<div>依勞工作業環境監測實施辦法、危害性化學品標示及通識規則及相關法規規定：</div><div>1. 一般有機溶劑（如甲苯、丙酮）監測結果 → <strong>B. 保存 10 年</strong></div><div>2. 石綿、苯、甲醛、硫酸監測結果 → <strong>A. 保存 30 年</strong></div><div>3. 引進新材料製程變更之暴露風險評估紀錄 → <strong>C. 保存 3 年</strong></div><div>4. 暴露評估報告 → <strong>B. 保存 10 年</strong></div><div>5. 危害通識計畫與執行紀錄 → <strong>C. 保存 3 年</strong></div>"
       }
     ]
   },
