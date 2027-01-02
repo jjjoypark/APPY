@@ -3,11 +3,11 @@
     "id": "mock-01",
     "title": "術科模擬試卷（第一回）",
     "duration": 120,
-    "totalPoints": 20,
+    "totalPoints": 10,
     "questions": [
       {
         "qNum": 1,
-        "points": 20,
+        "points": 10,
         "id": "mock-01-q1",
         "type": "matching",
         "cat": "配合題｜健康分級管理",
@@ -61,4 +61,3 @@
     ]
   }
 ]
-
