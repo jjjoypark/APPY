@@ -59,5 +59,192 @@
         "explanation": "<div>依勞工健康保護規則之特殊健康檢查健康管理分級：</div><div>1. 第一級管理 → <strong>D. 無異常者</strong></div><div>2. 第二級管理 → <strong>C. 異常，而與工作無關者</strong></div><div>3. 第三級管理 → <strong>B. 異常，而無法確定此異常與工作之相關性，應進一步請職醫評估者</strong></div><div>4. 第四級管理 → <strong>A. 異常，且與工作有關者</strong></div>"
       }
     ]
+  },
+  {
+    "id": "mock-02",
+    "title": "配合題",
+    "duration": 120,
+    "totalPoints": 10,
+    "questions": [
+      {
+        "qNum": 1,
+        "points": 10,
+        "id": "mock-02-q1",
+        "type": "matching",
+        "defaultMode": "dropdown",
+        "cat": "配合題｜範例題（可隨時替換）",
+        "q": "<div><strong>配合題：</strong>請依「法定檢查種類」與「實施時機」，配對正確的對應項目。</div>",
+        "leftTitle": "檢查種類",
+        "rightTitle": "實施時機",
+        "leftItems": [
+          {
+            "key": "1",
+            "label": "1. 體格檢查"
+          },
+          {
+            "key": "2",
+            "label": "2. 定期一般健康檢查"
+          },
+          {
+            "key": "3",
+            "label": "3. 特殊健康檢查"
+          },
+          {
+            "key": "4",
+            "label": "4. 特定對象及特定項目健康檢查"
+          }
+        ],
+        "rightOptions": [
+          {
+            "key": "A",
+            "label": "A. 從事特別危害健康作業之在職勞工定期實施"
+          },
+          {
+            "key": "B",
+            "label": "B. 僱用勞工時（新進人員）實施"
+          },
+          {
+            "key": "C",
+            "label": "C. 對在職勞工依年齡分級定期實施"
+          },
+          {
+            "key": "D",
+            "label": "D. 經中央主管機關指定為特定對象及特定項目時實施"
+          }
+        ],
+        "answer": {
+          "1": "B",
+          "2": "C",
+          "3": "A",
+          "4": "D"
+        },
+        "explanation": "<div>依職業安全衛生法第 20 條規定：</div><div>1. 體格檢查 → <strong>B. 僱用勞工時實施</strong></div><div>2. 定期一般健康檢查 → <strong>C. 對在職勞工依年齡分級定期實施</strong></div><div>3. 特殊健康檢查 → <strong>A. 從事特別危害健康作業之在職勞工定期實施</strong></div><div>4. 特定對象及特定項目健康檢查 → <strong>D. 經中央主管機關指定時實施</strong></div>"
+      }
+    ]
+  },
+  {
+    "id": "mock-03",
+    "title": "排序題",
+    "duration": 120,
+    "totalPoints": 10,
+    "questions": [
+      {
+        "qNum": 1,
+        "points": 10,
+        "id": "mock-03-q1",
+        "type": "ordering",
+        "cat": "排序題｜範例題（可隨時替換）",
+        "q": "<div><strong>排序題：</strong>請依職業安全衛生管理系統（ISO 45001 / TOSHMS）之<strong>危害控制階層</strong>，由「最優先（最有效）」至「最後手段」排列順序。</div>",
+        "items": [
+          {
+            "key": "C",
+            "label": "工程控制（如局部排氣、護圍）"
+          },
+          {
+            "key": "E",
+            "label": "個人防護具（PPE）"
+          },
+          {
+            "key": "A",
+            "label": "消除危害"
+          },
+          {
+            "key": "D",
+            "label": "標示、警告與行政管理控制"
+          },
+          {
+            "key": "B",
+            "label": "取代（以低危害物質或製程替代）"
+          }
+        ],
+        "answer": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "explanation": "<div>危害控制階層優先順序為：</div><div>1. <strong>消除</strong> → 2. <strong>取代</strong> → 3. <strong>工程控制</strong> → 4. <strong>標示、警告與行政管理控制</strong> → 5. <strong>個人防護具（PPE）</strong>。</div>"
+      }
+    ]
+  },
+  {
+    "id": "mock-04",
+    "title": "填充題",
+    "duration": 120,
+    "totalPoints": 10,
+    "questions": [
+      {
+        "qNum": 1,
+        "points": 10,
+        "id": "mock-04-q1",
+        "type": "fill",
+        "cat": "填充題｜範例題（可隨時替換）",
+        "q": "<div><strong>填充題：</strong>依職業安全衛生法第 37 條規定，事業單位勞動場所發生死亡災害時，雇主應於【(1)】小時內通報勞動檢查機構；依勞工健康保護規則，在職勞工年滿 40 歲以上未滿 65 歲者，應每【(2)】年實施一次一般健康檢查。</div>",
+        "blanks": [
+          {
+            "key": "1",
+            "label": "第 (1) 格（通報時限）",
+            "unit": "小時",
+            "answer": "8",
+            "accept": [
+              "8",
+              "八"
+            ]
+          },
+          {
+            "key": "2",
+            "label": "第 (2) 格（健檢週期）",
+            "unit": "年",
+            "answer": "3",
+            "accept": [
+              "3",
+              "三"
+            ]
+          }
+        ],
+        "explanation": "<div>1. 職安法第 37 條：重大職業災害應於 <strong>8</strong> 小時內通報勞動檢查機構。</div><div>2. 勞工健康保護規則：年滿 65 歲每年 1 次；40 歲以上未滿 65 歲每 <strong>3</strong> 年 1 次；未滿 40 歲每 5 年 1 次。</div>"
+      }
+    ]
+  },
+  {
+    "id": "mock-05",
+    "title": "選擇題（複選題）",
+    "duration": 120,
+    "totalPoints": 10,
+    "questions": [
+      {
+        "qNum": 1,
+        "points": 10,
+        "id": "mock-05-q1",
+        "type": "multi",
+        "cat": "複選題｜範例題（可隨時替換）",
+        "q": "<div><strong>複選題：</strong>依職業安全衛生法第 37 條第 2 項規定，事業單位勞動場所發生下列哪些職業災害時，雇主應於 8 小時內通報勞動檢查機構？（請勾選所有正確選項）</div>",
+        "options": [
+          {
+            "key": "A",
+            "label": "A. 發生死亡災害"
+          },
+          {
+            "key": "B",
+            "label": "B. 發生災害之罹災人數在 3 人以上"
+          },
+          {
+            "key": "C",
+            "label": "C. 發生災害之罹災人數在 1 人以上，且需住院治療"
+          },
+          {
+            "key": "D",
+            "label": "D. 勞工手指輕微割傷，經門診包紮後即返家休息"
+          }
+        ],
+        "answer": [
+          "A",
+          "B",
+          "C"
+        ],
+        "explanation": "<div>依職安法第 37 條第 2 項規定，應於 8 小時內通報之職業災害包含：</div><div><strong>A</strong> 死亡災害、<strong>B</strong> 罹災人數在 3 人以上、<strong>C</strong> 罹災人數在 1 人以上且需住院治療，以及其他經中央主管機關指定公告之災害。</div>"
+      }
+    ]
   }
 ]
